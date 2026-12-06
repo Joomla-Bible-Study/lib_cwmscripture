@@ -20,6 +20,20 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 1.1.28                                                   -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>lib_cwmscripture</element>
+        <type>library</type>
+        <version>1.1.28</version>
+        <date>2026-12-06</date>
+        <fix>
+            <item>Book names used before 1.1.27, such as Akte for Acts in German, are recognized again on sites in their own language. 36 of them had stopped matching, so a reference saved with one lost its book.</item>
+            <item>In CWM Proclaim, saving a message again keeps the book of a reference written with an earlier name. Saving again also restores a reference that lost its book under 1.1.27.</item>
+        </fix>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 1.1.27                                                   -->
     <!-- ============================================================ -->
     <changelog>

@@ -92,11 +92,15 @@ if (!class_exists(\Joomla\Database\ParameterType::class)) {
     ');
 }
 
-// Stub Joomla\CMS\Factory if not available
+// Stub Joomla\CMS\Factory if not available.
+//
+// getLanguage()->getTag() reports Factory::$languageTag. A test that needs a
+// site language sets it, and puts en-GB back when it finishes.
 if (!class_exists(\Joomla\CMS\Factory::class)) {
     eval('
         namespace Joomla\CMS;
         class Factory {
+            public static string $languageTag = "en-GB";
             private static $container;
             public static function getContainer() {
                 if (!self::$container) {
@@ -122,7 +126,7 @@ if (!class_exists(\Joomla\CMS\Factory::class)) {
                     }
                     public function getLanguage() {
                         return new class {
-                            public function getTag(): string { return "en-GB"; }
+                            public function getTag(): string { return \Joomla\CMS\Factory::$languageTag; }
                         };
                     }
                 };
