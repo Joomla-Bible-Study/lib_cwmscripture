@@ -2,8 +2,8 @@
 <extension type="library" method="upgrade">
     <name>lib_cwmscripture</name>
 	<description>LIB_CWMSCRIPTURE_DESCRIPTION</description>
-	<version>1.1.26</version>
-	<creationDate>2026-11-17</creationDate>
+	<version>1.1.27</version>
+	<creationDate>2026-12-06</creationDate>
     <author>CWM Team</author>
     <authorEmail>info@christianwebministries.org</authorEmail>
     <authorUrl>https://www.christianwebministries.org</authorUrl>
