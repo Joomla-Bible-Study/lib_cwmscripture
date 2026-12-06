@@ -26,7 +26,7 @@ use PHPUnit\Framework\TestCase;
  * without a book once the name stops resolving. So each earlier name resolves
  * in its own language, and in no other, while pages show the current name.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  1.1.28
  */
 class EarlierBookNameTest extends TestCase
 {
@@ -35,7 +35,7 @@ class EarlierBookNameTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.28
      */
     protected function tearDown(): void
     {
@@ -55,7 +55,7 @@ class EarlierBookNameTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.28
      */
     private function useLanguage(string $tag, array $strings): void
     {
@@ -78,7 +78,7 @@ class EarlierBookNameTest extends TestCase
      *
      * @return  array<string, string>  Language key => text, or empty when no file ships
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.28
      */
     private static function languagePack(string $tag): array
     {
@@ -98,7 +98,7 @@ class EarlierBookNameTest extends TestCase
      *
      * @return  array<string, mixed>
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.28
      */
     private static function helperConstant(string $name): array
     {
@@ -110,7 +110,7 @@ class EarlierBookNameTest extends TestCase
      *
      * @return  array<string, array{0: string, 1: string, 2: string}>  Tag, language key, earlier name
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.28
      */
     public static function earlierNameProvider(): array
     {
@@ -134,7 +134,7 @@ class EarlierBookNameTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.28
      */
     #[DataProvider('earlierNameProvider')]
     #[TestDox('$tag: "$name" still resolves to its book')]
@@ -159,7 +159,7 @@ class EarlierBookNameTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.28
      */
     #[DataProvider('earlierNameProvider')]
     #[TestDox('$tag: "$name" is not the current name of another book')]
@@ -190,7 +190,7 @@ class EarlierBookNameTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.28
      */
     #[DataProvider('earlierNameProvider')]
     #[TestDox('$tag: "$name" is not an English name for another book')]
@@ -210,7 +210,7 @@ class EarlierBookNameTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.28
      */
     #[TestDox('an earlier name does not resolve in another language')]
     public function testAnEarlierNameStaysInItsLanguage(): void
@@ -232,7 +232,7 @@ class EarlierBookNameTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.28
      */
     #[TestDox('the book list shows current names only')]
     public function testTheBookListShowsCurrentNamesOnly(): void
@@ -251,7 +251,7 @@ class EarlierBookNameTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.28
      */
     #[TestDox('every entry names a real book in a shipped language')]
     public function testEveryEntryNamesARealBookAndLanguage(): void
