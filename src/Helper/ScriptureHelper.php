@@ -168,7 +168,7 @@ class ScriptureHelper
      * and the book list show the language file's current name.
      *
      * @var array<string, array<string, string>>
-     * @since __DEPLOY_VERSION__
+     * @since 1.1.28
      */
     private const array LEGACY_BOOK_NAMES = [
         'cs-CZ' => [
