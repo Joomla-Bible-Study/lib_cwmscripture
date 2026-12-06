@@ -161,6 +161,67 @@ class ScriptureHelper
     ];
 
     /**
+     * Earlier book names a language file has since replaced, by language tag.
+     *
+     * A reference saved under one, such as "Akte 2:1" on a German site, still
+     * resolves while that language is active. Only parsing reads these: pages
+     * and the book list show the language file's current name.
+     *
+     * @var array<string, array<string, string>>
+     * @since __DEPLOY_VERSION__
+     */
+    private const array LEGACY_BOOK_NAMES = [
+        'cs-CZ' => [
+            'JBS_BBK_NUMBERS'      => 'Čísla',
+            'JBS_BBK_JOB'          => 'Práce',
+            'JBS_BBK_LAMENTATIONS' => 'Nářky',
+            'JBS_BBK_OBADIAH'      => 'Obadiáš',
+            'JBS_BBK_MICAH'        => 'Michaš',
+            'JBS_BBK_ZEPHANIAH'    => 'Sefoniáš',
+            'JBS_BBK_MARK'         => 'Označit',
+            'JBS_BBK_ROMANS'       => 'Římané',
+            'JBS_BBK_1MACCABEES'   => '1 Makabejská',
+        ],
+        'de-DE' => [
+            'JBS_BBK_NUMBERS'     => 'Zahlen',
+            'JBS_BBK_2CHRONICLES' => '2 Chroniken',
+            'JBS_BBK_JOB'         => 'Arbeit',
+            'JBS_BBK_MARK'        => 'Markieren',
+            'JBS_BBK_ACTS'        => 'Akte',
+        ],
+        'es-ES' => [
+            'JBS_BBK_LEVITICUS'  => 'Levíticio',
+            'JBS_BBK_RUTH'       => 'Piedad',
+            'JBS_BBK_JOB'        => 'Trabajo',
+            'JBS_BBK_MARK'       => 'Marca',
+            'JBS_BBK_JAMES'      => 'Jaime',
+            'JBS_BBK_REVELATION' => 'Revelación',
+        ],
+        'hu-HU' => [
+            'JBS_BBK_1KINGS'     => 'Királyok 1. könyve',
+            'JBS_BBK_JOB'        => 'Munka',
+            'JBS_BBK_ACTS'       => 'ApCsel',
+            'JBS_BBK_3JOHN'      => 'János 3. levele',
+            'JBS_BBK_REVELATION' => 'Kinyilatkoztatás',
+        ],
+        'nl-NL' => [
+            'JBS_BBK_NUMBERS'      => 'Getallen',
+            'JBS_BBK_JOB'          => 'Functie',
+            'JBS_BBK_LAMENTATIONS' => 'Klaagzangen',
+            'JBS_BBK_MARK'         => 'Markering',
+        ],
+        'no-NO' => [
+            'JBS_BBK_NUMBERS'     => 'Tall',
+            'JBS_BBK_DEUTERONOMY' => 'Deuteronomium',
+            'JBS_BBK_JUDGES'      => 'Dommere',
+            'JBS_BBK_2KINGS'      => '2 Kongebøker',
+            'JBS_BBK_JOB'         => 'Jobb',
+            'JBS_BBK_MARK'        => 'Merke',
+            'JBS_BBK_2MACCABEES'  => '2 Makkabeerbøker',
+        ],
+    ];
+
+    /**
      * Cache for translated book names to booknumber, per language tag.
      *
      * Keyed by tag because a multilingual site can render more than one language
@@ -289,6 +350,9 @@ class ScriptureHelper
 
     /**
      * Resolve a book name or abbreviation to its booknumber.
+     *
+     * Accepts English names and abbreviations, the active language's book names,
+     * and that language's earlier names in LEGACY_BOOK_NAMES.
      *
      * @param   string  $name  Book name or abbreviation
      *
@@ -436,6 +500,7 @@ class ScriptureHelper
      *
      * Cached per language tag: the same request can render two languages, and a
      * map built under the first would resolve the second one's names to nothing.
+     * The map includes the language's earlier names; a current name wins a clash.
      *
      * @return  array<string, int>
      *
@@ -452,6 +517,11 @@ class ScriptureHelper
         self::loadLanguage();
 
         $map = [];
+
+        // Earlier names go in first, so the current names below overwrite them.
+        foreach (self::LEGACY_BOOK_NAMES[$tag] ?? [] as $key => $name) {
+            $map[mb_strtolower($name, 'UTF-8')] = self::BOOK_KEYS[$key];
+        }
 
         foreach (self::BOOK_KEYS as $key => $booknumber) {
             // Folded with mb_strtolower to match getBookNumber(); plain
