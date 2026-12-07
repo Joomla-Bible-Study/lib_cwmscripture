@@ -245,7 +245,7 @@ class GetBibleChapterRoutingTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.30
      */
     #[TestDox('a verse-less chapter range string fetches each chapter')]
     public function testChapterRangeStringFetchesEachChapter(): void

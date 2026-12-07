@@ -22,7 +22,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Pins how chapter ranges and bare book names parse.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  1.1.30
  */
 class ChapterRangeAndBookOnlyParseTest extends TestCase
 {
@@ -31,7 +31,7 @@ class ChapterRangeAndBookOnlyParseTest extends TestCase
      *
      * @return  array<string, array{0: string, 1: int, 2: int, 3: int}>  Text, book, first and last chapter
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.30
      */
     public static function chapterRangeProvider(): array
     {
@@ -55,7 +55,7 @@ class ChapterRangeAndBookOnlyParseTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.30
      */
     #[DataProvider('chapterRangeProvider')]
     #[TestDox('"$text" reads as chapters $first to $last')]
@@ -76,7 +76,7 @@ class ChapterRangeAndBookOnlyParseTest extends TestCase
      *
      * @return  array<string, array{0: string}>  Reference text
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.30
      */
     public static function notAChapterRangeProvider(): array
     {
@@ -104,7 +104,7 @@ class ChapterRangeAndBookOnlyParseTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.30
      */
     #[DataProvider('notAChapterRangeProvider')]
     #[TestDox('"$text" is not read as a chapter range')]
@@ -119,7 +119,7 @@ class ChapterRangeAndBookOnlyParseTest extends TestCase
      *
      * @return  array<string, array{0: string, 1: int}>  Text and book number
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.30
      */
     public static function bareNameProvider(): array
     {
@@ -143,7 +143,7 @@ class ChapterRangeAndBookOnlyParseTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.30
      */
     #[DataProvider('bareNameProvider')]
     #[TestDox('"$text" reads as the whole book only with allowBookOnly')]
@@ -167,7 +167,7 @@ class ChapterRangeAndBookOnlyParseTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.30
      */
     #[TestDox('the flag still rejects text that names no book')]
     public function testTheFlagRejectsTextThatNamesNoBook(): void
@@ -183,7 +183,7 @@ class ChapterRangeAndBookOnlyParseTest extends TestCase
      *
      * @return  array<string, array{0: string}>  Reference text
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.30
      */
     public static function otherShapeProvider(): array
     {
@@ -203,7 +203,7 @@ class ChapterRangeAndBookOnlyParseTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.30
      */
     #[DataProvider('otherShapeProvider')]
     #[TestDox('"$text" parses the same with or without allowBookOnly')]

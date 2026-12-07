@@ -41,7 +41,7 @@ class ScriptureHelper
      * writes for a reference with no verses.
      *
      * @var string
-     * @since __DEPLOY_VERSION__
+     * @since 1.1.30
      */
     private const string CHAPTER_RANGE_REGEX = '/^(.+?)\s+(\d+)\s*-\s*(\d+)$/';
 
@@ -52,7 +52,7 @@ class ScriptureHelper
      * so a chapter range is not read for these books.
      *
      * @var int[]
-     * @since __DEPLOY_VERSION__
+     * @since 1.1.30
      */
     private const array SINGLE_CHAPTER_BOOKS = [131, 157, 163, 164, 165];
 
@@ -343,7 +343,7 @@ class ScriptureHelper
      *
      * @return  ScriptureReference|null  The chapter range, or null when the text isn't one
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.30
      */
     private static function parseChapterRange(string $text): ?ScriptureReference
     {
@@ -376,7 +376,7 @@ class ScriptureHelper
      *
      * @return  ScriptureReference|null  The book with chapter 0, or null when the text names no book
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.30
      */
     private static function parseBookOnly(string $text): ?ScriptureReference
     {
