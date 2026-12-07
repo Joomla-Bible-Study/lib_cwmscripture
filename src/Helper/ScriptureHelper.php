@@ -210,7 +210,7 @@ class ScriptureHelper
             'JBS_BBK_LAMENTATIONS' => 'Klaagzangen',
             'JBS_BBK_MARK'         => 'Markering',
         ],
-        'no-NO' => [
+        'nb-NO' => [
             'JBS_BBK_NUMBERS'     => 'Tall',
             'JBS_BBK_DEUTERONOMY' => 'Deuteronomium',
             'JBS_BBK_JUDGES'      => 'Dommere',
