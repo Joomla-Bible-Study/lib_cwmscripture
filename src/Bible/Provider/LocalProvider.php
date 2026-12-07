@@ -37,6 +37,23 @@ class LocalProvider extends AbstractBibleProvider
      */
     public function getPassage(string $reference, string $translation): BiblePassageResult
     {
+        // This class's own parser reads "John 3-4" as John 3:1-4. Everything else
+        // reads chapters 3 to 4, so that one shape takes the structured path.
+        $ref = ScriptureHelper::parseReference($reference);
+
+        if ($ref !== null && $ref->verseBegin === 0 && $ref->chapterEnd > $ref->chapterBegin) {
+            $result = $this->getPassageFor($ref, $translation);
+
+            // Labelled with the caller's reference, as the string path always was.
+            return new BiblePassageResult(
+                text: $result->text,
+                reference: $reference,
+                translation: $result->translation,
+                copyright: $result->copyright,
+                isHtml: $result->isHtml
+            );
+        }
+
         $parsed = $this->parseReference($reference);
 
         if (!$parsed) {
