@@ -20,6 +20,24 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 1.1.30                                                   -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>lib_cwmscripture</element>
+        <type>library</type>
+        <version>1.1.30</version>
+        <date>2026-12-07</date>
+        <fix>
+            <item>A reference written as a range of whole chapters, such as John 3-4, is recognized as chapters 3 to 4. Before, it was not recognized at all.</item>
+            <item>Downloaded Bible translations show chapters 3 to 4 for John 3-4, as the other passage sources do, instead of chapter 3, verses 1 to 4.</item>
+            <item>Bible Brain shows every chapter of a reference that spans chapters, such as John 3:16-4:2, instead of only the first.</item>
+        </fix>
+        <addition>
+            <item>For developers: parseReference() can read a bare book name as the whole book when the caller asks for it.</item>
+        </addition>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 1.1.29                                                   -->
     <!-- ============================================================ -->
     <changelog>
