@@ -20,6 +20,20 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 1.1.29                                                   -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>lib_cwmscripture</element>
+        <type>library</type>
+        <version>1.1.29</version>
+        <date>2026-12-07</date>
+        <fix>
+            <item>Norwegian now loads on sites running the Joomla Norwegian language pack. It shipped under the tag no-NO, which no Joomla language pack uses, so those sites saw English. It now ships as nb-NO.</item>
+            <item>On those sites, Bible book names appear in Norwegian, and Norwegian book names are recognized in references. English book names are still recognized.</item>
+        </fix>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 1.1.28                                                   -->
     <!-- ============================================================ -->
     <changelog>
