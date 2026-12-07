@@ -58,6 +58,10 @@
             "paths": ["src/", "language/", "tests/"]
         }
     },
+    "_languages_comment": "cwm-sync-languages keeps each protected term as written in every language: it masks the term before translation and rejects a translation that drops it. Machine translation had renamed ScriptureLinks and Proclaim in plugin titles and messages. Needs a cwm-build-tools with protectedTerms; older versions ignore the key.",
+    "languages": {
+        "protectedTerms": ["Proclaim", "CWM", "ScriptureLinks", "Scripture Links"]
+    },
     "ars": {
         "endpoint": "https://www.christianwebministries.org",
         "categoryId": 6,
