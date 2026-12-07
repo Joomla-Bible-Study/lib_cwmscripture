@@ -49,6 +49,15 @@ class BibleBrainProvider extends AbstractBibleProvider implements AudioProviderI
     private const API_BASE = 'https://4.dbt.io/api';
 
     /**
+     * The most chapters one reference may span, at one request each, as in
+     * GetBibleProvider.
+     *
+     * @var  int
+     * @since  __DEPLOY_VERSION__
+     */
+    private const int MAX_CHAPTERS = 30;
+
+    /**
      * Common translation abbreviation to Bible Brain Bible ID mapping.
      *
      * Bible Brain uses compound IDs like "ENGKJV" (language + version).
@@ -100,6 +109,23 @@ class BibleBrainProvider extends AbstractBibleProvider implements AudioProviderI
             return new BiblePassageResult(
                 reference: $reference,
                 translation: $translation
+            );
+        }
+
+        // The endpoint serves one chapter per request, so a reference spanning
+        // chapters goes through the structured path, which makes one per chapter.
+        $ref = ScriptureHelper::parseReference($reference);
+
+        if ($ref !== null && $ref->chapterEnd > $ref->chapterBegin) {
+            $result = $this->getPassageFor($ref, $translation);
+
+            // Labelled with the caller's reference, as the string path always was.
+            return new BiblePassageResult(
+                text: $result->text,
+                reference: $reference,
+                translation: $result->translation,
+                copyright: $result->copyright,
+                isHtml: $result->isHtml
             );
         }
 
@@ -174,9 +200,11 @@ class BibleBrainProvider extends AbstractBibleProvider implements AudioProviderI
             return new BiblePassageResult(reference: $reference, translation: $translation);
         }
 
-        // Matches what parseReference() produces, including dropping chapterEnd:
-        // the endpoint addresses a single chapter, so a cross-chapter range has
-        // always been served from its opening chapter.
+        if ($ref->chapterEnd > $ref->chapterBegin) {
+            return $this->fetchChapterRange($ref, $code, $reference, $translation);
+        }
+
+        // Within one chapter, a single request, as parseReference() describes it.
         $parsed = [
             'book'        => $code,
             'chapter'     => $ref->chapterBegin,
@@ -203,6 +231,44 @@ class BibleBrainProvider extends AbstractBibleProvider implements AudioProviderI
      */
     protected function fetchParsed(array $parsed, string $reference, string $translation): BiblePassageResult
     {
+        $response = $this->requestVerses($parsed, $reference, $translation);
+
+        if ($response === null) {
+            return new BiblePassageResult(
+                reference: $reference,
+                translation: $translation
+            );
+        }
+
+        $text      = $this->assembleVerseText($response['verses']);
+        $copyright = $this->extractCopyright($response['data']);
+
+        $this->writeCache('biblebrain', $translation, $reference, $text, $copyright);
+
+        return new BiblePassageResult(
+            text: $text,
+            reference: $reference,
+            translation: $translation,
+            copyright: $copyright,
+            isHtml: false
+        );
+    }
+
+    /**
+     * Request one chapter, or part of one, and decode the verses. Caches nothing.
+     *
+     * @param   array<string, mixed>  $parsed       Book code, chapter and verse range
+     * @param   string                $reference    Human-readable reference, for log messages
+     * @param   string                $translation  Translation abbreviation
+     *
+     * @return  array{verses: array, data: array}|null  The verse objects and the whole response, or
+     *                                                   null when there is no fileset, no response,
+     *                                                   invalid JSON or no verses
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function requestVerses(array $parsed, string $reference, string $translation): ?array
+    {
         $bibleId   = $this->resolveBibleId($translation);
         $filesetId = $this->resolveTextFileset($bibleId);
 
@@ -213,10 +279,7 @@ class BibleBrainProvider extends AbstractBibleProvider implements AudioProviderI
                 'cwmscripture.bible'
             );
 
-            return new BiblePassageResult(
-                reference: $reference,
-                translation: $translation
-            );
+            return null;
         }
 
         $url = self::API_BASE . '/bibles/filesets/' . urlencode($filesetId)
@@ -234,10 +297,7 @@ class BibleBrainProvider extends AbstractBibleProvider implements AudioProviderI
         $body = $this->httpGet($url, 15);
 
         if ($body === null) {
-            return new BiblePassageResult(
-                reference: $reference,
-                translation: $translation
-            );
+            return null;
         }
 
         try {
@@ -245,23 +305,89 @@ class BibleBrainProvider extends AbstractBibleProvider implements AudioProviderI
         } catch (\JsonException) {
             Log::add('BibleBrain: Invalid JSON response for "' . $reference . '"', Log::ERROR, 'cwmscripture.bible');
 
-            return new BiblePassageResult(
-                reference: $reference,
-                translation: $translation
-            );
+            return null;
         }
 
         $verses = $data['data'] ?? [];
 
-        if (empty($verses)) {
-            return new BiblePassageResult(
-                reference: $reference,
-                translation: $translation
+        return empty($verses) ? null : ['verses' => $verses, 'data' => $data];
+    }
+
+    /**
+     * Assemble a reference that spans chapters, one request per chapter.
+     *
+     * Each chapter is requested whole and sliced here, as GetBibleProvider does:
+     * a start verse applies to the first chapter only and an end verse to the
+     * last, and with no start verse the reference means whole chapters.
+     *
+     * Stops at the first chapter that fails and returns an empty result, caching
+     * nothing, because partial text would misquote the passage.
+     *
+     * @param   ScriptureReference  $ref          Reference whose chapterEnd is after its chapterBegin
+     * @param   string              $code         USFM book code
+     * @param   string              $reference    Formatted reference, for cache and display
+     * @param   string              $translation  Translation abbreviation
+     *
+     * @return  BiblePassageResult
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function fetchChapterRange(
+        ScriptureReference $ref,
+        string $code,
+        string $reference,
+        string $translation
+    ): BiblePassageResult {
+        $first = $ref->chapterBegin;
+        $count = $ref->chapterEnd - $first + 1;
+
+        if ($count > self::MAX_CHAPTERS) {
+            Log::add(
+                'BibleBrain: "' . $reference . '" spans more than ' . self::MAX_CHAPTERS . ' chapters; not fetched',
+                Log::WARNING,
+                'cwmscripture.bible'
             );
+
+            return new BiblePassageResult(reference: $reference, translation: $translation);
         }
 
-        $text      = $this->assembleVerseText($verses);
-        $copyright = $this->extractCopyright($data);
+        $bounded   = $ref->verseBegin > 0;
+        $parts     = [];
+        $copyright = '';
+
+        for ($offset = 0; $offset < $count; $offset++) {
+            $chapter  = $first + $offset;
+            $response = $this->requestVerses(
+                ['book' => $code, 'chapter' => $chapter, 'verse_start' => 0, 'verse_end' => 0],
+                $reference,
+                $translation
+            );
+
+            if ($response === null) {
+                return new BiblePassageResult(reference: $reference, translation: $translation);
+            }
+
+            $from = $bounded && $offset === 0 ? $ref->verseBegin : 1;
+            $to   = $bounded && $offset === $count - 1 && $ref->verseEnd > 0 ? $ref->verseEnd : PHP_INT_MAX;
+
+            $verses = array_values(array_filter(
+                $response['verses'],
+                static function (array $verse) use ($from, $to): bool {
+                    $number = (int) ($verse['verse_start'] ?? $verse['verse'] ?? 0);
+
+                    return $number >= $from && $number <= $to;
+                }
+            ));
+
+            $parts[]   = $this->assembleVerseText($verses);
+            $copyright = $copyright !== '' ? $copyright : $this->extractCopyright($response['data']);
+        }
+
+        $text = trim(implode(' ', array_filter($parts, static fn (string $part): bool => $part !== '')));
+
+        if ($text === '') {
+            return new BiblePassageResult(reference: $reference, translation: $translation);
+        }
 
         $this->writeCache('biblebrain', $translation, $reference, $text, $copyright);
 

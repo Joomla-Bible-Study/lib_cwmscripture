@@ -37,6 +37,26 @@ class ScriptureHelper
     private const REFERENCE_REGEX = '/^(.+?)\s+(\d+)(?::(\d+)(?:\s*-\s*(?:(\d+):)?(\d+))?)?$/';
 
     /**
+     * Regex for a range of whole chapters, "John 3-4", which formatReference()
+     * writes for a reference with no verses.
+     *
+     * @var string
+     * @since __DEPLOY_VERSION__
+     */
+    private const string CHAPTER_RANGE_REGEX = '/^(.+?)\s+(\d+)\s*-\s*(\d+)$/';
+
+    /**
+     * Books with a single chapter: Obadiah, Philemon, 2 John, 3 John and Jude.
+     *
+     * "Jude 1-3" usually means verses there, not chapters the book doesn't have,
+     * so a chapter range is not read for these books.
+     *
+     * @var int[]
+     * @since __DEPLOY_VERSION__
+     */
+    private const array SINGLE_CHAPTER_BOOKS = [131, 157, 163, 164, 165];
+
+    /**
      * English abbreviation to booknumber map.
      * Book numbering: 101-166 canonical, 167-173 deuterocanonical.
      *
@@ -251,13 +271,19 @@ class ScriptureHelper
     /**
      * Parse a human-readable scripture reference into a ScriptureReference object.
      *
-     * @param   string  $text  The reference text to parse
+     * Reads "John 3:16", "John 3:16-18", "John 3:16-4:2", "John 3" and the
+     * chapter range "John 3-4". A bare book name, "Psalms", is read as the whole
+     * book (chapter 0) only when the caller asks for it: no provider can fetch
+     * a whole book, so a caller that shows passages should leave it off.
+     *
+     * @param   string  $text           The reference text to parse
+     * @param   bool    $allowBookOnly  Read a bare book name as a reference to the whole book
      *
      * @return  ScriptureReference|null  Parsed reference or null if unparsable
      *
      * @since  1.0.0
      */
-    public static function parseReference(string $text): ?ScriptureReference
+    public static function parseReference(string $text, bool $allowBookOnly = false): ?ScriptureReference
     {
         // `+` is a separator, not part of a book name: references arrive
         // URL-encoded from query strings, and the providers each normalised it
@@ -270,7 +296,7 @@ class ScriptureHelper
         }
 
         if (!preg_match(self::REFERENCE_REGEX, $text, $matches)) {
-            return null;
+            return self::parseChapterRange($text) ?? ($allowBookOnly ? self::parseBookOnly($text) : null);
         }
 
         $bookName     = trim($matches[1]);
@@ -291,8 +317,10 @@ class ScriptureHelper
 
         $booknumber = self::getBookNumber($bookName);
 
+        // "John 3 - 4" matches above with "John 3 -" as the book, which names
+        // nothing; the chapter-range reading gets its turn here.
         if ($booknumber === 0) {
-            return null;
+            return self::parseChapterRange($text) ?? ($allowBookOnly ? self::parseBookOnly($text) : null);
         }
 
         return new ScriptureReference(
@@ -301,6 +329,65 @@ class ScriptureHelper
             verseBegin:    $verseBegin,
             chapterEnd:    $chapterEnd,
             verseEnd:      $verseEnd,
+            referenceText: $text,
+        );
+    }
+
+    /**
+     * Read "Book C1-C2" as the whole chapters C1 to C2.
+     *
+     * A range must run forward from chapter 1 or later, and the single-chapter
+     * books are left out (see SINGLE_CHAPTER_BOOKS).
+     *
+     * @param   string  $text  Trimmed reference text, `+` already normalised
+     *
+     * @return  ScriptureReference|null  The chapter range, or null when the text isn't one
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function parseChapterRange(string $text): ?ScriptureReference
+    {
+        if (!preg_match(self::CHAPTER_RANGE_REGEX, $text, $matches)) {
+            return null;
+        }
+
+        $first      = (int) $matches[2];
+        $last       = (int) $matches[3];
+        $booknumber = self::getBookNumber(trim($matches[1]));
+
+        if ($booknumber === 0 || $first < 1 || $last <= $first || \in_array($booknumber, self::SINGLE_CHAPTER_BOOKS, true)) {
+            return null;
+        }
+
+        return new ScriptureReference(
+            booknumber:    $booknumber,
+            chapterBegin:  $first,
+            verseBegin:    0,
+            chapterEnd:    $last,
+            verseEnd:      0,
+            referenceText: $text,
+        );
+    }
+
+    /**
+     * Read a bare book name as a reference to the whole book.
+     *
+     * @param   string  $text  Trimmed reference text, `+` already normalised
+     *
+     * @return  ScriptureReference|null  The book with chapter 0, or null when the text names no book
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function parseBookOnly(string $text): ?ScriptureReference
+    {
+        $booknumber = self::getBookNumber($text);
+
+        return $booknumber === 0 ? null : new ScriptureReference(
+            booknumber:    $booknumber,
+            chapterBegin:  0,
+            verseBegin:    0,
+            chapterEnd:    0,
+            verseEnd:      0,
             referenceText: $text,
         );
     }

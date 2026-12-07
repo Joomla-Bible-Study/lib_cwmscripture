@@ -237,17 +237,29 @@ class GetBibleChapterRoutingTest extends TestCase
         $this->assertTrue($result->isHtml);
     }
 
-    #[TestDox('a verse-less chapter range string keeps its original path')]
-    public function testUnparseableChapterRangeKeepsOriginalPath(): void
+    /**
+     * "John 3-4" as a string reads as chapters 3 to 4 and fetches each.
+     *
+     * It used to go to the query endpoint as typed, because parseReference()
+     * couldn't read it.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('a verse-less chapter range string fetches each chapter')]
+    public function testChapterRangeStringFetchesEachChapter(): void
     {
-        // parseReference() rejects "John 3-4" on purpose; what it should mean is
-        // an open decision (ReferenceParseCompatibilityTest). This fix must not
-        // decide it, so the string goes exactly where it went before.
-        $provider = self::provider();
+        $provider = self::provider([
+            self::CHAPTER_URL . '43/3.json' => self::chapterJson(3, 2),
+            self::CHAPTER_URL . '43/4.json' => self::chapterJson(4, 2),
+        ]);
 
-        $provider->getPassage('John 3-4', 'kjv');
+        $result = $provider->getPassage('John 3-4', 'kjv');
 
-        $this->assertSame([self::QUERY_URL . 'John%203-4'], $provider->requested);
+        $this->assertSame([self::CHAPTER_URL . '43/3.json', self::CHAPTER_URL . '43/4.json'], $provider->requested);
+        $this->assertSame(4, substr_count($result->text, '<sup>'));
+        $this->assertSame('John 3-4', $result->reference, 'The caller\'s reference stays the label.');
     }
 
     #[TestDox('⚠️ a failed chapter stops the fetch and caches nothing')]

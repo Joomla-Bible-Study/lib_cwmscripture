@@ -24,7 +24,7 @@ use PHPUnit\Framework\TestCase;
  * |-----------------|-----------------|---------------|------------------|
  * | `John 3:16`     | yes             | yes           | yes              |
  * | `John 3`        | yes             | yes           | no (needs verse) |
- * | `John 3-4`      | **no**          | yes           | no               |
+ * | `John 3-4`      | yes, chapters   | yes, see below | no              |
  * | `John+3:16`     | see below       | yes           | yes              |
  *
  * Each provider parses the string itself, so converting one to take a
@@ -32,9 +32,10 @@ use PHPUnit\Framework\TestCase;
  * this method rejects that the provider accepted today silently stops working —
  * which is what these tests exist to catch.
  *
- * `+` normalisation is now handled here. The chapter-range form is still not,
- * and `testChapterRangeIsStillUnsupported()` asserts that deliberately so the
- * gap cannot be forgotten when LocalProvider is converted.
+ * `+` normalisation is now handled here, and so is the chapter range. This
+ * method reads "John 3-4" as chapters 3 to 4, the conventional reading.
+ * LocalProvider's own parser reads it as John 3:1-4, so its getPassage() sends
+ * that shape through this method instead and agrees.
  *
  * @since  1.1.13
  */
@@ -113,21 +114,29 @@ class ReferenceParseCompatibilityTest extends TestCase
         $this->assertSame(0, $ref->verseEnd);
     }
 
-    #[TestDox('⚠️ a verse-less chapter range is still unsupported')]
-    public function testChapterRangeIsStillUnsupported(): void
+    /**
+     * A verse-less chapter range reads as whole chapters.
+     *
+     * The meaning was an open decision while this method rejected the form:
+     * LocalProvider read it as chapter 3 up to verse 4. The conventional
+     * reading, chapters 3 to 4, is the one chosen, and it is what
+     * formatReference() writes for a reference with no verses.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('a verse-less chapter range reads as whole chapters')]
+    public function testChapterRangeReadsAsWholeChapters(): void
     {
-        // Asserted, not skipped: LocalProvider accepts "John 3-4" and this does
-        // not, so converting LocalProvider (issue #1688 item 3) must widen the
-        // regex first or that form silently stops resolving.
-        //
-        // Note the two disagree on meaning as well as support. LocalProvider
-        // reads "John 3-4" as chapter 3 up to verse 4; the conventional reading
-        // is chapters 3 to 4. Whichever is chosen is a behaviour decision, not a
-        // parsing detail, which is why it is not being made here.
-        $this->assertNull(
-            ScriptureHelper::parseReference('John 3-4'),
-            'still unsupported — widen REFERENCE_REGEX before converting LocalProvider'
-        );
+        $ref = ScriptureHelper::parseReference('John 3-4');
+
+        $this->assertNotNull($ref);
+        $this->assertSame(143, $ref->booknumber);
+        $this->assertSame(3, $ref->chapterBegin);
+        $this->assertSame(0, $ref->verseBegin);
+        $this->assertSame(4, $ref->chapterEnd);
+        $this->assertSame(0, $ref->verseEnd);
     }
 
     #[TestDox('unparseable input returns null rather than a zeroed reference')]

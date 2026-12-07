@@ -250,6 +250,10 @@ $renderer = new ScriptureRenderer();
 echo $renderer->renderTextPassage($result, ScriptureRenderer::MODE_VISIBLE);
 ```
 
+`parseReference()` reads `John 3:16`, `John 3:16-18`, `John 3:16-4:2`, `John 3` and the chapter range `John 3-4`, and returns `null` for anything else.
+- **A bare book name,** such as `Psalms`, is read as the whole book (chapter 0) only when you pass `allowBookOnly: true`. Use it only where you store references: no provider can fetch a whole book.
+- **Single-chapter books** (Obadiah, Philemon, 2 John, 3 John and Jude) aren't read as chapter ranges, because `Jude 1-3` usually means verses.
+
 ### Depending on this library
 
 Joomla has **no dependency tracking for libraries**. Nothing records that your extension needs lib_cwmscripture, and `blockChildUninstall` only protects extensions shipped inside the same package. So the library cannot know you exist unless you tell it.
