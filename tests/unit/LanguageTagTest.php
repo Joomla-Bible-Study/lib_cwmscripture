@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Guards the language folder names and the file names inside them.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  1.1.29
  */
 class LanguageTagTest extends TestCase
 {
@@ -29,7 +29,7 @@ class LanguageTagTest extends TestCase
      * Tags no Joomla language pack uses, each with the tag that pack does use.
      *
      * @var array<string, string>
-     * @since __DEPLOY_VERSION__
+     * @since 1.1.29
      */
     private const array UNPUBLISHED_TAGS = [
         'no-NO' => 'nb-NO',
@@ -40,7 +40,7 @@ class LanguageTagTest extends TestCase
      *
      * @return  string  Absolute path
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.29
      */
     private static function root(): string
     {
@@ -52,7 +52,7 @@ class LanguageTagTest extends TestCase
      *
      * @return  array<string, array{0: string}>  Folder tag, keyed by itself
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.29
      */
     public static function languageFolderProvider(): array
     {
@@ -74,7 +74,7 @@ class LanguageTagTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.29
      */
     #[DataProvider('languageFolderProvider')]
     public function testFolderUsesATagJoomlaInstalls(string $tag): void
@@ -97,7 +97,7 @@ class LanguageTagTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.29
      */
     #[DataProvider('languageFolderProvider')]
     public function testEveryFileCarriesItsFolderTag(string $tag): void
