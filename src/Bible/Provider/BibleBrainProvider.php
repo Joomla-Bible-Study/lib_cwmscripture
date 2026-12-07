@@ -53,7 +53,7 @@ class BibleBrainProvider extends AbstractBibleProvider implements AudioProviderI
      * GetBibleProvider.
      *
      * @var  int
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.30
      */
     private const int MAX_CHAPTERS = 30;
 
@@ -265,7 +265,7 @@ class BibleBrainProvider extends AbstractBibleProvider implements AudioProviderI
      *                                                   null when there is no fileset, no response,
      *                                                   invalid JSON or no verses
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.30
      */
     protected function requestVerses(array $parsed, string $reference, string $translation): ?array
     {
@@ -330,7 +330,7 @@ class BibleBrainProvider extends AbstractBibleProvider implements AudioProviderI
      *
      * @return  BiblePassageResult
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.30
      */
     private function fetchChapterRange(
         ScriptureReference $ref,

@@ -124,7 +124,7 @@ class ReferenceParseCompatibilityTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.30
      */
     #[TestDox('a verse-less chapter range reads as whole chapters')]
     public function testChapterRangeReadsAsWholeChapters(): void

@@ -25,7 +25,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Pins how LocalProvider and BibleBrainProvider serve references that span chapters.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  1.1.30
  */
 class ChapterRangeProviderTest extends TestCase
 {
@@ -34,7 +34,7 @@ class ChapterRangeProviderTest extends TestCase
      *
      * @return  LocalProvider
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.30
      */
     private static function localProvider(): LocalProvider
     {
@@ -43,7 +43,7 @@ class ChapterRangeProviderTest extends TestCase
              * The parsed reference of each query, in order.
              *
              * @var    list<array<string, int>>
-             * @since  __DEPLOY_VERSION__
+             * @since  1.1.30
              */
             public array $queried = [];
 
@@ -56,7 +56,7 @@ class ChapterRangeProviderTest extends TestCase
              *
              * @return  BiblePassageResult  A passage labelled with the reference it was asked for
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.30
              */
             protected function queryVerses(array $parsed, string $reference, string $translation): BiblePassageResult
             {
@@ -74,7 +74,7 @@ class ChapterRangeProviderTest extends TestCase
      *
      * @return  BibleBrainProvider
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.30
      */
     private static function bibleBrainProvider(array $chapters): BibleBrainProvider
     {
@@ -83,7 +83,7 @@ class ChapterRangeProviderTest extends TestCase
              * Chapter => the verse numbers it holds.
              *
              * @var    array<int, list<int>>
-             * @since  __DEPLOY_VERSION__
+             * @since  1.1.30
              */
             public array $chapters = [];
 
@@ -91,7 +91,7 @@ class ChapterRangeProviderTest extends TestCase
              * The parsed reference of each request, in order.
              *
              * @var    list<array<string, mixed>>
-             * @since  __DEPLOY_VERSION__
+             * @since  1.1.30
              */
             public array $requested = [];
 
@@ -99,7 +99,7 @@ class ChapterRangeProviderTest extends TestCase
              * The reference of each cache write, in order.
              *
              * @var    list<string>
-             * @since  __DEPLOY_VERSION__
+             * @since  1.1.30
              */
             public array $written = [];
 
@@ -112,7 +112,7 @@ class ChapterRangeProviderTest extends TestCase
              *
              * @return  BiblePassageResult|null  Always null
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.30
              */
             protected function readCache(string $provider, string $translation, string $reference): ?BiblePassageResult
             {
@@ -130,7 +130,7 @@ class ChapterRangeProviderTest extends TestCase
              *
              * @return  void
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.30
              */
             protected function writeCache(
                 string $provider,
@@ -151,7 +151,7 @@ class ChapterRangeProviderTest extends TestCase
              *
              * @return  array{verses: array, data: array}|null  The verses, or null for an unknown chapter
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.30
              */
             protected function requestVerses(array $parsed, string $reference, string $translation): ?array
             {
@@ -185,7 +185,7 @@ class ChapterRangeProviderTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.30
      */
     #[TestDox('LocalProvider serves "John 3-4" as chapters 3 to 4')]
     public function testLocalReadsAChapterRangeAsChapters(): void
@@ -208,7 +208,7 @@ class ChapterRangeProviderTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.30
      */
     #[TestDox('LocalProvider keeps its own path for a verse range')]
     public function testLocalKeepsItsOwnPathForOtherShapes(): void
@@ -230,7 +230,7 @@ class ChapterRangeProviderTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.30
      */
     #[TestDox('BibleBrain fetches each chapter of a chapter range')]
     public function testBibleBrainFetchesEachChapter(): void
@@ -251,7 +251,7 @@ class ChapterRangeProviderTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.30
      */
     #[TestDox('BibleBrain slices a cross-chapter verse range to its bounds')]
     public function testBibleBrainSlicesACrossChapterRange(): void
@@ -271,7 +271,7 @@ class ChapterRangeProviderTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.30
      */
     #[TestDox('⚠️ a failed chapter stops the fetch and caches nothing')]
     public function testBibleBrainStopsAtAFailedChapter(): void
@@ -289,7 +289,7 @@ class ChapterRangeProviderTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.30
      */
     #[TestDox('BibleBrain serves a chapter-range string per chapter')]
     public function testBibleBrainRoutesAChapterRangeString(): void
@@ -308,7 +308,7 @@ class ChapterRangeProviderTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.30
      */
     #[TestDox('BibleBrain keeps a single request within one chapter')]
     public function testBibleBrainKeepsOneRequestWithinAChapter(): void
@@ -331,7 +331,7 @@ class ChapterRangeProviderTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.30
      */
     #[TestDox('BibleBrain refuses a range longer than its chapter cap')]
     public function testBibleBrainRefusesAnOverlongRange(): void
