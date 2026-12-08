@@ -112,6 +112,12 @@ class BibleBrainProvider extends AbstractBibleProvider implements AudioProviderI
             );
         }
 
+        $single = $this->singleChapterPassage($reference, $translation);
+
+        if ($single !== null) {
+            return $single;
+        }
+
         // The endpoint serves one chapter per request, so a reference spanning
         // chapters goes through the structured path, which makes one per chapter.
         $ref = ScriptureHelper::parseReference($reference);

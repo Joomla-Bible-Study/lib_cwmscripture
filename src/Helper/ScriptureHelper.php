@@ -48,8 +48,9 @@ class ScriptureHelper
     /**
      * Books with a single chapter: Obadiah, Philemon, 2 John, 3 John and Jude.
      *
-     * "Jude 1-3" usually means verses there, not chapters the book doesn't have,
-     * so a chapter range is not read for these books.
+     * These are cited by verse alone: "Jude 5" is verse 5 and "Jude 1-3" verses
+     * 1 to 3, since the chapters those numbers would name don't exist. "Jude 1"
+     * stays chapter 1, the whole book.
      *
      * @var int[]
      * @since 1.1.30
@@ -323,6 +324,11 @@ class ScriptureHelper
             return self::parseChapterRange($text) ?? ($allowBookOnly ? self::parseBookOnly($text) : null);
         }
 
+        // "Jude 5" names a verse: the book has no chapter 5.
+        if ($verseBegin === 0 && $chapterBegin > 1 && self::isSingleChapterBook($booknumber)) {
+            return self::singleChapterVerses($booknumber, $chapterBegin, $chapterBegin, $text);
+        }
+
         return new ScriptureReference(
             booknumber:    $booknumber,
             chapterBegin:  $chapterBegin,
@@ -336,8 +342,8 @@ class ScriptureHelper
     /**
      * Read "Book C1-C2" as the whole chapters C1 to C2.
      *
-     * A range must run forward from chapter 1 or later, and the single-chapter
-     * books are left out (see SINGLE_CHAPTER_BOOKS).
+     * A range must run forward from chapter 1 or later. In a single-chapter book
+     * it is a range of verses instead (see SINGLE_CHAPTER_BOOKS).
      *
      * @param   string  $text  Trimmed reference text, `+` already normalised
      *
@@ -355,8 +361,12 @@ class ScriptureHelper
         $last       = (int) $matches[3];
         $booknumber = self::getBookNumber(trim($matches[1]));
 
-        if ($booknumber === 0 || $first < 1 || $last <= $first || \in_array($booknumber, self::SINGLE_CHAPTER_BOOKS, true)) {
+        if ($booknumber === 0 || $first < 1 || $last <= $first) {
             return null;
+        }
+
+        if (self::isSingleChapterBook($booknumber)) {
+            return self::singleChapterVerses($booknumber, $first, $last, $text);
         }
 
         return new ScriptureReference(
@@ -365,6 +375,44 @@ class ScriptureHelper
             verseBegin:    0,
             chapterEnd:    $last,
             verseEnd:      0,
+            referenceText: $text,
+        );
+    }
+
+    /**
+     * Whether a book has a single chapter, so a bare number in it names a verse.
+     *
+     * @param   int  $booknumber  Book number (101-173)
+     *
+     * @return  bool  True for Obadiah, Philemon, 2 John, 3 John and Jude
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function isSingleChapterBook(int $booknumber): bool
+    {
+        return \in_array($booknumber, self::SINGLE_CHAPTER_BOOKS, true);
+    }
+
+    /**
+     * Verses of a single-chapter book's only chapter.
+     *
+     * @param   int     $booknumber  Book number of a single-chapter book
+     * @param   int     $first       First verse
+     * @param   int     $last        Last verse, the same as the first for one verse
+     * @param   string  $text        The reference as written
+     *
+     * @return  ScriptureReference  Chapter 1, verses $first to $last
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function singleChapterVerses(int $booknumber, int $first, int $last, string $text): ScriptureReference
+    {
+        return new ScriptureReference(
+            booknumber:    $booknumber,
+            chapterBegin:  1,
+            verseBegin:    $first,
+            chapterEnd:    1,
+            verseEnd:      $last,
             referenceText: $text,
         );
     }
