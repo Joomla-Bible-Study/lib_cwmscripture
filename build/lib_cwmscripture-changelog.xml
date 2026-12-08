@@ -20,6 +20,22 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 1.1.32                                                   -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>lib_cwmscripture</element>
+        <type>library</type>
+        <version>1.1.32</version>
+        <date>2026-12-07</date>
+        <fix>
+            <item>In Obadiah, Philemon, 2 John, 3 John and Jude, a reference such as Jude 5 means verse 5, and Jude 5-7 verses 5 to 7. These books have no chapter 5, so the old reading found no passage.</item>
+        </fix>
+        <addition>
+            <item>For developers: getTranslatedBookNames() returns the site language's book names, and isSingleChapterBook() tells whether a book has one chapter.</item>
+        </addition>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 1.1.31                                                   -->
     <!-- ============================================================ -->
     <changelog>
