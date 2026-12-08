@@ -89,6 +89,12 @@ class ApiBibleProvider extends AbstractBibleProvider
             );
         }
 
+        $single = $this->singleChapterPassage($reference, $translation);
+
+        if ($single !== null) {
+            return $single;
+        }
+
         $cached = $this->readCache('api_bible', $translation, $reference);
 
         if ($cached) {

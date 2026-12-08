@@ -218,6 +218,44 @@ abstract class AbstractBibleProvider implements BibleProviderInterface
     }
 
     /**
+     * Serve a single-chapter book's verse written without its chapter, such as
+     * "Jude 5", through the structured path.
+     *
+     * Each provider's own string path reads "Jude 5" as chapter 5, which the book
+     * doesn't have. The structured path formats it as "Jude 1:5" first, and a
+     * reference with a colon never comes back here.
+     *
+     * @param   string  $reference    Human-readable reference
+     * @param   string  $translation  Translation abbreviation
+     *
+     * @return  BiblePassageResult|null  The passage, labelled with the caller's reference, or null for any other reference
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function singleChapterPassage(string $reference, string $translation): ?BiblePassageResult
+    {
+        if (str_contains($reference, ':')) {
+            return null;
+        }
+
+        $ref = ScriptureHelper::parseReference($reference);
+
+        if ($ref === null || $ref->verseBegin === 0 || !ScriptureHelper::isSingleChapterBook($ref->booknumber)) {
+            return null;
+        }
+
+        $result = $this->getPassageFor($ref, $translation);
+
+        return new BiblePassageResult(
+            text: $result->text,
+            reference: $reference,
+            translation: $result->translation,
+            copyright: $result->copyright,
+            isHtml: $result->isHtml
+        );
+    }
+
+    /**
      * Fetch a passage from an already-structured reference.
      *
      * The structured entry point. `getPassage()` takes a string, so a caller

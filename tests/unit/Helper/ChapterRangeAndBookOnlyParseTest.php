@@ -85,20 +85,14 @@ class ChapterRangeAndBookOnlyParseTest extends TestCase
             'one chapter'  => ['John 3-3'],
             'from zero'    => ['John 0-2'],
             'unknown book' => ['NotABook 2-3'],
-            'Obadiah'      => ['Obadiah 1-4'],
-            'Philemon'     => ['Philemon 1-2'],
-            '2 John'       => ['2 John 1-2'],
-            '3 John'       => ['3 John 1-2'],
-            'Jude'         => ['Jude 1-3'],
         ];
     }
 
     /**
-     * A range that runs backwards, names no book, or belongs to a single-chapter
-     * book stays unresolved.
+     * A range that runs backwards or names no book stays unresolved.
      *
-     * "Jude 1-3" usually means verses in a book with one chapter, so reading it as
-     * chapters 1 to 3 would store a reference to chapters that don't exist.
+     * A range in a single-chapter book is read as verses instead; see
+     * SingleChapterBookTest.
      *
      * @param   string  $text  Reference text
      *

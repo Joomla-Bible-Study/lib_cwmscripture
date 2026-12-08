@@ -137,6 +137,12 @@ class GetBibleProvider extends AbstractBibleProvider
      */
     public function getPassage(string $reference, string $translation): BiblePassageResult
     {
+        $single = $this->singleChapterPassage($reference, $translation);
+
+        if ($single !== null) {
+            return $single;
+        }
+
         $ref = ScriptureHelper::parseReference($reference);
 
         if ($ref !== null && self::isChapterShaped($ref)) {
