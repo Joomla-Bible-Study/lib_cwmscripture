@@ -20,6 +20,19 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 1.1.31                                                   -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>lib_cwmscripture</element>
+        <type>library</type>
+        <version>1.1.31</version>
+        <date>2026-12-07</date>
+        <fix>
+            <item>The message shown when translation management has nothing serving its requests names the plugin to enable by its real title, "Content - ScriptureLinks". In English it named a title the plugin does not have, and in Czech, German, Norwegian and Dutch a machine-translated one.</item>
+        </fix>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 1.1.30                                                   -->
     <!-- ============================================================ -->
     <changelog>
