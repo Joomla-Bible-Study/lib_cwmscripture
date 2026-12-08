@@ -631,6 +631,23 @@ class ScriptureHelper
     }
 
     /**
+     * The active language's book names, each with its book number.
+     *
+     * Each name is lower-cased, as getBookNumber() compares it, and the
+     * language's earlier names are included. English names and abbreviations
+     * come from getAbbreviations(). Auto-detection needs both to find a
+     * reference written the way the site names the book.
+     *
+     * @return  array<string, int>  Lower-cased name => book number
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function getTranslatedBookNames(): array
+    {
+        return self::getTranslatedBookMap();
+    }
+
+    /**
      * Build the translated book name to booknumber lookup map.
      *
      * Cached per language tag: the same request can render two languages, and a
