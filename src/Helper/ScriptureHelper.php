@@ -386,7 +386,7 @@ class ScriptureHelper
      *
      * @return  bool  True for Obadiah, Philemon, 2 John, 3 John and Jude
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.32
      */
     public static function isSingleChapterBook(int $booknumber): bool
     {
@@ -403,7 +403,7 @@ class ScriptureHelper
      *
      * @return  ScriptureReference  Chapter 1, verses $first to $last
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.32
      */
     private static function singleChapterVerses(int $booknumber, int $first, int $last, string $text): ScriptureReference
     {
@@ -640,7 +640,7 @@ class ScriptureHelper
      *
      * @return  array<string, int>  Lower-cased name => book number
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.32
      */
     public static function getTranslatedBookNames(): array
     {

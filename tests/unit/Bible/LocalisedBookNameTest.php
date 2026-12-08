@@ -93,7 +93,7 @@ class LocalisedBookNameTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.32
      */
     #[TestDox('getTranslatedBookNames() lists the site language\'s names')]
     public function testGetTranslatedBookNamesListsTheLanguagesNames(): void

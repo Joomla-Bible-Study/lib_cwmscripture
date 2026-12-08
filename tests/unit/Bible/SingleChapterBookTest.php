@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
  * chapter 5, so an editor who typed it stored a chapter that doesn't exist, and
  * each provider's own string path asked for that chapter and got nothing.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  1.1.32
  */
 class SingleChapterBookTest extends TestCase
 {
@@ -38,7 +38,7 @@ class SingleChapterBookTest extends TestCase
      *
      * @return  array<string, array{0: string, 1: int, 2: int, 3: int}>  Text, book, first and last verse
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.32
      */
     public static function versesProvider(): array
     {
@@ -64,7 +64,7 @@ class SingleChapterBookTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.32
      */
     #[DataProvider('versesProvider')]
     #[TestDox('"$text" is chapter 1, verses $first to $last')]
@@ -84,7 +84,7 @@ class SingleChapterBookTest extends TestCase
      *
      * @return  array<string, array{0: string, 1: array{int, int, int, int, int}}>  Text and book, chapter, verse, chapter, verse
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.32
      */
     public static function unchangedProvider(): array
     {
@@ -105,7 +105,7 @@ class SingleChapterBookTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.32
      */
     #[DataProvider('unchangedProvider')]
     #[TestDox('"$text" reads as before')]
@@ -122,7 +122,7 @@ class SingleChapterBookTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.32
      */
     #[TestDox('isSingleChapterBook() names exactly Obadiah, Philemon, 2 John, 3 John and Jude')]
     public function testIsSingleChapterBook(): void
@@ -141,7 +141,7 @@ class SingleChapterBookTest extends TestCase
      *
      * @return  array<string, array{0: \Closure(): AbstractBibleProvider}>  A factory per provider
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.32
      */
     public static function providerFactories(): array
     {
@@ -151,7 +151,7 @@ class SingleChapterBookTest extends TestCase
                  * The references the structured path was asked for.
                  *
                  * @var    list<ScriptureReference>
-                 * @since  __DEPLOY_VERSION__
+                 * @since  1.1.32
                  */
                 public array $structured = [];
 
@@ -163,7 +163,7 @@ class SingleChapterBookTest extends TestCase
                  *
                  * @return  BiblePassageResult  A one-word passage
                  *
-                 * @since   __DEPLOY_VERSION__
+                 * @since   1.1.32
                  */
                 public function getPassageFor(ScriptureReference $ref, string $translation): BiblePassageResult
                 {
@@ -181,7 +181,7 @@ class SingleChapterBookTest extends TestCase
                  *
                  * @return  BiblePassageResult  A one-word passage
                  *
-                 * @since   __DEPLOY_VERSION__
+                 * @since   1.1.32
                  */
                 protected function queryVerses(array $parsed, string $reference, string $translation): BiblePassageResult
                 {
@@ -193,7 +193,7 @@ class SingleChapterBookTest extends TestCase
                  * The references the structured path was asked for.
                  *
                  * @var    list<ScriptureReference>
-                 * @since  __DEPLOY_VERSION__
+                 * @since  1.1.32
                  */
                 public array $structured = [];
 
@@ -205,7 +205,7 @@ class SingleChapterBookTest extends TestCase
                  *
                  * @return  BiblePassageResult  A one-word passage
                  *
-                 * @since   __DEPLOY_VERSION__
+                 * @since   1.1.32
                  */
                 public function getPassageFor(ScriptureReference $ref, string $translation): BiblePassageResult
                 {
@@ -219,7 +219,7 @@ class SingleChapterBookTest extends TestCase
                  * The references the structured path was asked for.
                  *
                  * @var    list<ScriptureReference>
-                 * @since  __DEPLOY_VERSION__
+                 * @since  1.1.32
                  */
                 public array $structured = [];
 
@@ -231,7 +231,7 @@ class SingleChapterBookTest extends TestCase
                  *
                  * @return  BiblePassageResult  A one-word passage
                  *
-                 * @since   __DEPLOY_VERSION__
+                 * @since   1.1.32
                  */
                 public function getPassageFor(ScriptureReference $ref, string $translation): BiblePassageResult
                 {
@@ -245,7 +245,7 @@ class SingleChapterBookTest extends TestCase
                  * The references the structured path was asked for.
                  *
                  * @var    list<ScriptureReference>
-                 * @since  __DEPLOY_VERSION__
+                 * @since  1.1.32
                  */
                 public array $structured = [];
 
@@ -257,7 +257,7 @@ class SingleChapterBookTest extends TestCase
                  *
                  * @return  BiblePassageResult  A one-word passage
                  *
-                 * @since   __DEPLOY_VERSION__
+                 * @since   1.1.32
                  */
                 public function getPassageFor(ScriptureReference $ref, string $translation): BiblePassageResult
                 {
@@ -278,7 +278,7 @@ class SingleChapterBookTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.32
      */
     #[DataProvider('providerFactories')]
     #[TestDox('The provider serves "Jude 5" through the structured path as Jude 1:5')]
@@ -304,7 +304,7 @@ class SingleChapterBookTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.32
      */
     #[TestDox('"Jude 1:5" keeps the provider\'s own path')]
     public function testAWrittenChapterKeepsTheOwnPath(): void
@@ -322,7 +322,7 @@ class SingleChapterBookTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.32
      */
     #[TestDox('LocalProvider queries chapter 1, verse 5 for "Jude 5"')]
     public function testLocalQueriesTheVerse(): void
@@ -332,7 +332,7 @@ class SingleChapterBookTest extends TestCase
              * The parsed reference of each query, in order.
              *
              * @var    list<array<string, int>>
-             * @since  __DEPLOY_VERSION__
+             * @since  1.1.32
              */
             public array $queried = [];
 
@@ -345,7 +345,7 @@ class SingleChapterBookTest extends TestCase
              *
              * @return  BiblePassageResult  A passage labelled with the reference it was asked for
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.32
              */
             protected function queryVerses(array $parsed, string $reference, string $translation): BiblePassageResult
             {

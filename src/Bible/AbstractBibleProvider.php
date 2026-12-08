@@ -230,7 +230,7 @@ abstract class AbstractBibleProvider implements BibleProviderInterface
      *
      * @return  BiblePassageResult|null  The passage, labelled with the caller's reference, or null for any other reference
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.32
      */
     protected function singleChapterPassage(string $reference, string $translation): ?BiblePassageResult
     {
