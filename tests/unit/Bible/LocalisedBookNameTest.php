@@ -86,6 +86,29 @@ class LocalisedBookNameTest extends TestCase
     }
 
     /**
+     * getTranslatedBookNames() lists the site language's names, lower-cased.
+     *
+     * ScriptureLinks' auto-detection builds its pattern from them, so a
+     * reference written as "Johannes 3:16" on a German site is found.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('getTranslatedBookNames() lists the site language\'s names')]
+    public function testGetTranslatedBookNamesListsTheLanguagesNames(): void
+    {
+        $this->useLanguage(self::PACKS['de-DE']);
+
+        $names = ScriptureHelper::getTranslatedBookNames();
+
+        $this->assertSame(143, $names['johannes'] ?? null);
+        $this->assertSame(119, $names['psalm'] ?? null);
+        $this->assertSame(166, $names['offenbarung'] ?? null);
+        $this->assertArrayNotHasKey('Johannes', $names, 'Names are lower-cased, as getBookNumber() compares them.');
+    }
+
+    /**
      * Reaches the protected resolvers without standing up a real provider.
      */
     private static function provider(): AbstractBibleProvider
