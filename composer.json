@@ -57,6 +57,7 @@
   "scripts": {
     "lint":                  "php-cs-fixer fix --dry-run --diff",
     "lint:fix":              "php-cs-fixer fix",
+    "lint:language":         "cwm-lint-language",
     "test":                  "phpunit",
     "test:unit":             "phpunit --testsuite unit",
     "build:package":         "cwm-build",

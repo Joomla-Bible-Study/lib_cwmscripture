@@ -48,6 +48,9 @@ jobs:
       # Added in cwm-build-tools v1.16.0. lint:js is clean here, and it runs
       # as its own parallel `JS Lint` check, so the PHP job is unaffected.
       run-lint-js: true
+      # Added in cwm-build-tools v1.51.0. Checks the language .ini files the way
+      # Joomla reads them, through the lint:language script.
+      run-lint-language: true
       # Executes the migration files themselves. Everything else here proves the
       # destination schema is right: a fresh install applies install.sql and
       # Joomla stamps #__schemas at the newest version without running a single
