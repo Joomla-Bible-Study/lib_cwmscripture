@@ -37,6 +37,23 @@
             el.textContent = String(str ?? '');
             return el.innerHTML;
         };
+
+        // Fill a language string's placeholders as PHP's sprintf does: %s and %d in
+        // order, or %1$s and %2$d by position, so a translator can reorder them.
+        // The strings come from Joomla language files, where %d is the norm.
+        const fmt = (text, ...args) => {
+            let next = 0;
+
+            return String(text ?? '').replace(/%(?:(\d+)\$)?[sd]/g, (match, position) => {
+                const index = position ? Number(position) - 1 : next;
+
+                if (!position) {
+                    next += 1;
+                }
+
+                return args[index] === undefined ? match : String(args[index]);
+            });
+        };
         const adminLanguage = (config.dataset.adminLanguage || 'en-GB').substring(0, 2).toLowerCase();
 
         // Translated strings from data attributes
@@ -276,7 +293,7 @@
                         syncBtn.disabled = false;
 
                         if (result.success) {
-                            statusEl.innerHTML = `<span class="text-success">${esc(strings.syncComplete.replace('%s', result.count))}</span>`;
+                            statusEl.innerHTML = `<span class="text-success">${esc(fmt(strings.syncComplete, result.count))}</span>`;
                             Joomla.renderMessages({ message: [result.message] });
                             loadTranslations(true);
                         } else {
@@ -553,9 +570,7 @@
             const countEl = document.getElementById('translations-showing-count');
 
             if (countEl) {
-                countEl.textContent = strings.showingCount
-                    .replace('%s', filtered.length)
-                    .replace('%s', allTranslations.length);
+                countEl.textContent = fmt(strings.showingCount, filtered.length, allTranslations.length);
             }
 
             renderTranslationsTable(filtered, allTotalSize);
@@ -968,11 +983,11 @@
 
                 if (isSuggested) {
                     // Suggested items: show usage count prominently, skip redundant "Not installed"
-                    statusBadge = `<span class="badge bg-warning text-dark" title="${strings.usageCount.replace('%s', usageCount)}">${strings.usageCount.replace('%s', usageCount)}</span>`;
+                    statusBadge = `<span class="badge bg-warning text-dark" title="${fmt(strings.usageCount, usageCount)}">${fmt(strings.usageCount, usageCount)}</span>`;
                 } else if (isOnlineOnly && !isInstalled) {
                     // API.Bible: only show "In Use" badge if referenced, otherwise empty
                     statusBadge = usageCount > 0
-                        ? `<span class="badge bg-info" title="${strings.usageCount.replace('%s', usageCount)}">${strings.usageBadge}</span>`
+                        ? `<span class="badge bg-info" title="${fmt(strings.usageCount, usageCount)}">${strings.usageBadge}</span>`
                         : '';
                 } else {
                     statusBadge = isInstalled
@@ -984,7 +999,7 @@
                     }
 
                     if (usageCount > 0) {
-                        statusBadge += ` <span class="badge bg-info" title="${strings.usageCount.replace('%s', usageCount)}">${strings.usageBadge}</span>`;
+                        statusBadge += ` <span class="badge bg-info" title="${fmt(strings.usageCount, usageCount)}">${strings.usageBadge}</span>`;
                     }
                 }
 
@@ -996,7 +1011,7 @@
                 // Downloaded-at info for installed getbible translations
                 const downloadedAt = t.downloaded_at || '';
                 const downloadedInfo = (isInstalled && downloadedAt)
-                    ? `<span class="text-muted d-block mt-1" style="font-size:.75rem" title="${esc(downloadedAt)}">${strings.bibleDownloadedAt.replace('%s', formatRelativeDate(downloadedAt))}</span>`
+                    ? `<span class="text-muted d-block mt-1" style="font-size:.75rem" title="${esc(downloadedAt)}">${fmt(strings.bibleDownloadedAt, formatRelativeDate(downloadedAt))}</span>`
                     : '';
 
                 let actionBtn;
@@ -1184,7 +1199,7 @@
                     autoDownloadRunning = false;
 
                     if (downloaded.length > 0) {
-                        Joomla.renderMessages({ message: [strings.bundledDone.replace('%s', downloaded.join(', '))] });
+                        Joomla.renderMessages({ message: [fmt(strings.bundledDone, downloaded.join(', '))] });
                     }
 
                     // Silent refresh — no spinner, just swap the table in place
