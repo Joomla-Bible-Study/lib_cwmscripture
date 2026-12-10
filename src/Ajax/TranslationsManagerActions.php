@@ -101,11 +101,12 @@ final class TranslationsManagerActions
      */
     public function handle($app, string $action, callable $addResult): void
     {
-        // Messages come from the library's own language file, so they show
-        // whichever extension hosts the request.
+        // Messages come from the library's own language file, whichever
+        // extension hosts the request. Both paths load, as in the field: the
+        // library's copy comes second, so it wins over an older admin copy.
         try {
-            $app->getLanguage()->load('lib_cwmscripture', JPATH_ADMINISTRATOR)
-                || $app->getLanguage()->load('lib_cwmscripture', JPATH_LIBRARIES . '/cwmscripture');
+            $app->getLanguage()->load('lib_cwmscripture', JPATH_ADMINISTRATOR);
+            $app->getLanguage()->load('lib_cwmscripture', JPATH_LIBRARIES . '/cwmscripture');
         } catch (\Throwable) {
         }
 
