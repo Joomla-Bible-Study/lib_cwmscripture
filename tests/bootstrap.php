@@ -189,3 +189,26 @@ if (!class_exists(\Joomla\CMS\Session\Session::class)) {
         }
     ');
 }
+
+// FormField, so the fields that extend it can be loaded and their static
+// helpers called. Rendering a field still needs a real Joomla form.
+if (!class_exists(\Joomla\CMS\Form\FormField::class)) {
+    eval('
+        namespace Joomla\CMS\Form;
+        abstract class FormField {
+            protected $type;
+        }
+    ');
+}
+
+// PluginHelper::isEnabled() answers from $enabled, a list of "type/element"
+// pairs a test sets.
+if (!class_exists(\Joomla\CMS\Plugin\PluginHelper::class)) {
+    eval('
+        namespace Joomla\CMS\Plugin;
+        class PluginHelper {
+            public static array $enabled = [];
+            public static function isEnabled($type, $plugin = null): bool { return \\in_array($type . "/" . $plugin, self::$enabled, true); }
+        }
+    ');
+}

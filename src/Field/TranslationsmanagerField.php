@@ -121,7 +121,7 @@ class TranslationsmanagerField extends FormField
         if (!self::endpointIsServed()) {
             $html .= '<div class="alert alert-warning" role="alert">'
                 . '<span class="icon-warning" aria-hidden="true"></span> '
-                . Text::_('LIB_CWMSCRIPTURE_TRANSLATIONS_ENDPOINT_UNAVAILABLE')
+                . Text::_(self::unavailableMessage())
                 . '</div>';
         }
 
@@ -540,17 +540,50 @@ class TranslationsmanagerField extends FormField
      * Whether the scripture package's system plugin is enabled and serves the
      * translations manager's actions.
      *
-     * Checked by the event it answers, not by its version: a site can have
-     * this library before the plugin version that hosts the actions.
-     *
      * @return  bool
      *
      * @since   __DEPLOY_VERSION__
      */
     private static function systemPluginServes(): bool
     {
-        return PluginHelper::isEnabled('system', 'cwmscripture')
-            && method_exists('CWM\\Plugin\\System\\Cwmscripture\\Extension\\Cwmscripture', 'onAjaxCwmscripture');
+        return PluginHelper::isEnabled('system', 'cwmscripture') && self::systemPluginHostsActions();
+    }
+
+    /**
+     * Whether the installed system plugin is a version that hosts the
+     * translations manager's actions, enabled or not.
+     *
+     * Checked by the event it answers, not by its version: a site can have
+     * this library before the plugin version that hosts the actions. Joomla
+     * maps a plugin's namespace whether or not it's enabled, so a disabled
+     * plugin's class still loads here.
+     *
+     * @return  bool
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function systemPluginHostsActions(): bool
+    {
+        return method_exists('CWM\\Plugin\\System\\Cwmscripture\\Extension\\Cwmscripture', 'onAjaxCwmscripture');
+    }
+
+    /**
+     * The warning shown when nothing serves the endpoint, naming the plugin to
+     * enable.
+     *
+     * Where the system plugin can host the actions it's the one to name: the
+     * content plugin would serve them too, but enabling it brings back the
+     * `{scripture}` tags a site may have turned off on purpose.
+     *
+     * @return  string  Language key
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function unavailableMessage(): string
+    {
+        return self::systemPluginHostsActions()
+            ? 'LIB_CWMSCRIPTURE_TRANSLATIONS_ENDPOINT_UNAVAILABLE_SYSTEM'
+            : 'LIB_CWMSCRIPTURE_TRANSLATIONS_ENDPOINT_UNAVAILABLE';
     }
 
     /**
