@@ -115,9 +115,9 @@ class TranslationsmanagerField extends FormField
 
         $html = '';
 
-        // Every action on this panel posts to a com_ajax endpoint the content
-        // plugin serves. Say so when it cannot answer, rather than leaving a
-        // spinner that never resolves.
+        // Every action on this panel posts to the com_ajax endpoint ajaxUrl()
+        // names. Say so when nothing can answer, rather than leaving a spinner
+        // that never resolves.
         if (!self::endpointIsServed()) {
             $html .= '<div class="alert alert-warning" role="alert">'
                 . '<span class="icon-warning" aria-hidden="true"></span> '
@@ -503,8 +503,10 @@ class TranslationsmanagerField extends FormField
      * means a consumer can serve these actions itself without this field
      * changing again.
      *
-     * The content plugin is the only implementation today: the eight handlers
-     * moved there from com_proclaim in 10.3.0.
+     * The scripture package's system plugin serves them once it has
+     * {@see \CWM\Library\Scripture\Ajax\TranslationsManagerActions}; its
+     * installer enables it, and turning off `{scripture}` tags doesn't touch
+     * it. Until a site has that version, the content plugin still serves them.
      *
      * @return  string  Endpoint URL, ending in `action=` for the JS to append to
      *
@@ -512,17 +514,18 @@ class TranslationsmanagerField extends FormField
      */
     private static function ajaxUrl(): string
     {
-        return 'index.php?option=com_ajax&plugin=scripturelinks&group=content&format=json&action=';
+        return self::systemPluginServes()
+            ? 'index.php?option=com_ajax&plugin=cwmscripture&group=system&format=json&action='
+            : 'index.php?option=com_ajax&plugin=scripturelinks&group=content&format=json&action=';
     }
 
     /**
      * Whether anything is actually listening on that endpoint.
      *
-     * ⚠️ `com_ajax` dispatches only to **enabled** plugins. Disabling the
-     * ScriptureLinks content plugin is a reasonable choice for a site that does
-     * not want `{scripture}` tags processed in articles, and it leaves this
-     * whole panel issuing requests that resolve to nothing — a spinner that
-     * never resolves, with no error to explain it.
+     * ⚠️ `com_ajax` dispatches only to **enabled** plugins. Where the content
+     * plugin is the host, disabling it to stop `{scripture}` tags in articles
+     * leaves this whole panel issuing requests that resolve to nothing — a
+     * spinner that never resolves, with no error to explain it.
      *
      * @return  bool  True when the endpoint's host is installed and enabled
      *
@@ -530,7 +533,24 @@ class TranslationsmanagerField extends FormField
      */
     private static function endpointIsServed(): bool
     {
-        return PluginHelper::isEnabled('content', 'scripturelinks');
+        return self::systemPluginServes() || PluginHelper::isEnabled('content', 'scripturelinks');
+    }
+
+    /**
+     * Whether the scripture package's system plugin is enabled and serves the
+     * translations manager's actions.
+     *
+     * Checked by the event it answers, not by its version: a site can have
+     * this library before the plugin version that hosts the actions.
+     *
+     * @return  bool
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function systemPluginServes(): bool
+    {
+        return PluginHelper::isEnabled('system', 'cwmscripture')
+            && method_exists('CWM\\Plugin\\System\\Cwmscripture\\Extension\\Cwmscripture', 'onAjaxCwmscripture');
     }
 
     /**

@@ -177,3 +177,15 @@ if (!class_exists(\Joomla\CMS\Form\Field\GroupedlistField::class)) {
         }
     ');
 }
+
+// Session::checkToken() answers what a test sets in $tokenValid: true models a
+// request carrying the token the page handed out, which every visitor has.
+if (!class_exists(\Joomla\CMS\Session\Session::class)) {
+    eval('
+        namespace Joomla\CMS\Session;
+        class Session {
+            public static bool $tokenValid = false;
+            public static function checkToken($method = "post"): bool { return self::$tokenValid; }
+        }
+    ');
+}
