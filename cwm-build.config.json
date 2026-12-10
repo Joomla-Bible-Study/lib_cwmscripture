@@ -21,6 +21,7 @@
         ]
     },
     "build": {
+        "verifyManifestEntries": true,
         "command":    "npm run build && cwm-build",
         "outputGlob": "build/dist/lib_cwmscripture-*.zip",
         "outputDir":  "build/dist",
