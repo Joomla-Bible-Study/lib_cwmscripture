@@ -45,7 +45,7 @@ use Joomla\Registry\Registry;
  * Both need {@see self::mayManage()}. `getPassage`, the tooltip's public
  * endpoint, is not one of these: it stays with the content plugin.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  1.1.33
  */
 final class TranslationsManagerActions
 {
@@ -53,7 +53,7 @@ final class TranslationsManagerActions
      * Actions answered through com_ajax's result wrapper.
      *
      * @var    list<string>
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.33
      */
     public const RESULT_ACTIONS = ['download', 'refresh', 'remove'];
 
@@ -61,7 +61,7 @@ final class TranslationsManagerActions
      * Actions that answer with their own JSON, and the method each runs.
      *
      * @var    array<string, string>
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.33
      */
     public const JSON_ACTIONS = [
         'getStatus'             => 'ajaxGetStatus',
@@ -79,7 +79,7 @@ final class TranslationsManagerActions
      * The scripture settings, read once per request.
      *
      * @var    Registry|null
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.33
      */
     private ?Registry $params = null;
 
@@ -96,7 +96,7 @@ final class TranslationsManagerActions
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.33
      * @throws  \RuntimeException  403 for a refused or untokened result action, 400 without an abbreviation
      */
     public function handle($app, string $action, callable $addResult): void
@@ -174,7 +174,7 @@ final class TranslationsManagerActions
      *
      * @return  bool
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.33
      */
     public static function mayManage($app): bool
     {
@@ -196,7 +196,7 @@ final class TranslationsManagerActions
      *
      * @return  Registry
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.33
      */
     private function params(): Registry
     {
@@ -211,7 +211,7 @@ final class TranslationsManagerActions
      *
      * @return  array  Result data for com_ajax response
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.33
      */
     private function handlePluginDownload(string $abbreviation, bool $force): array
     {
@@ -253,7 +253,7 @@ final class TranslationsManagerActions
      *
      * @return  array  Result data for com_ajax response
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.33
      */
     private function handlePluginRemove(string $abbreviation): array
     {
@@ -275,7 +275,7 @@ final class TranslationsManagerActions
      *
      * @return  void
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.33
      */
     private function ajaxGetStatus($app): void
     {
@@ -318,7 +318,7 @@ final class TranslationsManagerActions
      *
      * @return  void
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.33
      */
     private function ajaxGetTranslations($app): void
     {
@@ -460,7 +460,7 @@ final class TranslationsManagerActions
      *
      * @return  void
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.33
      */
     private function ajaxDownloadTranslation($app): void
     {
@@ -517,7 +517,7 @@ final class TranslationsManagerActions
      *
      * @return  void
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.33
      */
     private function ajaxRemoveTranslation($app): void
     {
@@ -563,7 +563,7 @@ final class TranslationsManagerActions
      *
      * @return  void
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.33
      */
     private function ajaxRemoveAllTranslations($app): void
     {
@@ -600,7 +600,7 @@ final class TranslationsManagerActions
      *
      * @return  void
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.33
      */
     private function ajaxUpdateAllTranslations($app): void
     {
@@ -663,7 +663,7 @@ final class TranslationsManagerActions
      *
      * @return  void
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.33
      */
     private function ajaxSyncApiBible($app): void
     {
@@ -834,7 +834,7 @@ final class TranslationsManagerActions
      *
      * @return  void
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.33
      */
     private function ajaxCleanupProvider($app): void
     {
@@ -879,7 +879,7 @@ final class TranslationsManagerActions
      *
      * @return  void
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.33
      */
     private function ajaxSaveParams($app): void
     {

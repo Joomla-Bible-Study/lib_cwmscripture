@@ -20,6 +20,27 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 1.1.33                                                   -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>lib_cwmscripture</element>
+        <type>library</type>
+        <version>1.1.33</version>
+        <date>2026-12-10</date>
+        <change>
+            <item>The Bible translations panel sends its requests to the scripture package's system plugin once a ScriptureLinks release that hosts them is installed, so turning off the ScriptureLinks content plugin no longer turns off translation management.</item>
+            <item>When nothing can serve the panel, its warning names the plugin to enable.</item>
+        </change>
+        <fix>
+            <item>Messages from downloading, updating and removing translations show text instead of raw language keys where Proclaim's language isn't loaded.</item>
+            <item>The count under the translations list and the usage badge's tooltip show their numbers instead of %d.</item>
+        </fix>
+        <addition>
+            <item>For developers: TranslationsManagerActions holds the translations manager's AJAX actions, and a plugin hosts them by calling handle() from its com_ajax event.</item>
+        </addition>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 1.1.32                                                   -->
     <!-- ============================================================ -->
     <changelog>

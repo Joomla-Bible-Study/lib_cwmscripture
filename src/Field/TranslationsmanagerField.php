@@ -542,7 +542,7 @@ class TranslationsmanagerField extends FormField
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.33
      */
     private static function systemPluginServes(): bool
     {
@@ -560,7 +560,7 @@ class TranslationsmanagerField extends FormField
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.33
      */
     private static function systemPluginHostsActions(): bool
     {
@@ -577,7 +577,7 @@ class TranslationsmanagerField extends FormField
      *
      * @return  string  Language key
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.33
      */
     private static function unavailableMessage(): string
     {
