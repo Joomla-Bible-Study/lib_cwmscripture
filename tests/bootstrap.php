@@ -177,3 +177,38 @@ if (!class_exists(\Joomla\CMS\Form\Field\GroupedlistField::class)) {
         }
     ');
 }
+
+// Session::checkToken() answers what a test sets in $tokenValid: true models a
+// request carrying the token the page handed out, which every visitor has.
+if (!class_exists(\Joomla\CMS\Session\Session::class)) {
+    eval('
+        namespace Joomla\CMS\Session;
+        class Session {
+            public static bool $tokenValid = false;
+            public static function checkToken($method = "post"): bool { return self::$tokenValid; }
+        }
+    ');
+}
+
+// FormField, so the fields that extend it can be loaded and their static
+// helpers called. Rendering a field still needs a real Joomla form.
+if (!class_exists(\Joomla\CMS\Form\FormField::class)) {
+    eval('
+        namespace Joomla\CMS\Form;
+        abstract class FormField {
+            protected $type;
+        }
+    ');
+}
+
+// PluginHelper::isEnabled() answers from $enabled, a list of "type/element"
+// pairs a test sets.
+if (!class_exists(\Joomla\CMS\Plugin\PluginHelper::class)) {
+    eval('
+        namespace Joomla\CMS\Plugin;
+        class PluginHelper {
+            public static array $enabled = [];
+            public static function isEnabled($type, $plugin = null): bool { return \\in_array($type . "/" . $plugin, self::$enabled, true); }
+        }
+    ');
+}
