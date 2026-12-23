@@ -115,7 +115,8 @@ abstract class AbstractBibleProvider implements BibleProviderInterface
      * Set the cache TTL in seconds.
      *
      * Public API: Proclaim sets this from its own cache-days setting, in both
-     * Cwmshowscripture and CwmscriptureLookupHelper.
+     * Cwmshowscripture and CwmscriptureLookupHelper. The value is held to at
+     * least an hour, and to at most the provider's {@see maxCacheAge()}.
      *
      * @param   int  $seconds  TTL in seconds
      *
@@ -126,6 +127,28 @@ abstract class AbstractBibleProvider implements BibleProviderInterface
     public function setCacheTtl(int $seconds): void
     {
         $this->cacheTtl = max(3600, $seconds);
+        $maxAge         = $this->maxCacheAge();
+
+        if ($maxAge !== null) {
+            $this->cacheTtl = min($this->cacheTtl, $maxAge);
+        }
+    }
+
+    /**
+     * The longest a cached passage from this provider may be served, in
+     * seconds, whatever the site's cache setting says.
+     *
+     * A provider whose terms limit caching returns that limit. It caps the
+     * TTL new passages are written with, and readCache() refuses rows older
+     * than it, including rows written before the limit applied.
+     *
+     * @return  ?int  The limit, or null for none
+     *
+     * @since  1.1.34
+     */
+    protected function maxCacheAge(): ?int
+    {
+        return null;
     }
 
     /**
@@ -428,6 +451,12 @@ abstract class AbstractBibleProvider implements BibleProviderInterface
             ->bind(':provider', $provider)
             ->bind(':translation', $translation)
             ->bind(':reference', $reference);
+
+        $maxAge = $this->maxCacheAge();
+
+        if ($maxAge !== null) {
+            $query->where($db->quoteName('created_at') . ' > NOW() - INTERVAL ' . (int) $maxAge . ' SECOND');
+        }
 
         $db->setQuery($query);
         $row = $db->loadObject();
