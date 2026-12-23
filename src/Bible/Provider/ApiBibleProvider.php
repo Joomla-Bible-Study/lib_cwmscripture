@@ -56,12 +56,35 @@ class ApiBibleProvider extends AbstractBibleProvider
     private const FUMS_BASE = 'https://fums.api.bible/f3';
 
     /**
+     * The longest API.Bible content may be cached: 30 days, in seconds.
+     *
+     * API.Bible's Terms of Use require cached content to be refreshed at
+     * least every 30 days, so this holds whatever the site's setting is.
+     *
+     * @var    int
+     * @since  1.1.34
+     */
+    public const int MAX_CACHE_AGE = 2592000;
+
+    /**
      * The API key for authentication.
      *
      * @var  string
      * @since  1.0.0
      */
     private string $apiKey;
+
+    /**
+     * API.Bible passages are served from cache for at most 30 days.
+     *
+     * @return  ?int  {@see MAX_CACHE_AGE}
+     *
+     * @since  1.1.34
+     */
+    protected function maxCacheAge(): ?int
+    {
+        return self::MAX_CACHE_AGE;
+    }
 
     /**
      * Constructor.
