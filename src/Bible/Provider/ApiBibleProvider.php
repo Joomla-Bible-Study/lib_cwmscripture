@@ -67,6 +67,22 @@ class ApiBibleProvider extends AbstractBibleProvider
     public const int MAX_CACHE_AGE = 2592000;
 
     /**
+     * The name API.Bible's terms ask passages to credit.
+     *
+     * @var    string
+     * @since  1.1.34
+     */
+    public const string CREDIT_NAME = 'API.Bible';
+
+    /**
+     * The link that credit points to.
+     *
+     * @var    string
+     * @since  1.1.34
+     */
+    public const string CREDIT_URL = 'https://api.bible';
+
+    /**
      * The API key for authentication.
      *
      * @var  string
@@ -102,6 +118,59 @@ class ApiBibleProvider extends AbstractBibleProvider
      * @inheritDoc
      */
     public function getPassage(string $reference, string $translation): BiblePassageResult
+    {
+        return $this->credited($this->fetchPassage($reference, $translation));
+    }
+
+    /**
+     * Fetch a passage from an already-structured reference, credited to
+     * API.Bible. See fetchPassageFor().
+     *
+     * @param   ScriptureReference  $ref          Parsed reference
+     * @param   string              $translation  Translation abbreviation
+     *
+     * @return  BiblePassageResult
+     *
+     * @since   1.1.13
+     */
+    public function getPassageFor(ScriptureReference $ref, string $translation): BiblePassageResult
+    {
+        return $this->credited($this->fetchPassageFor($ref, $translation));
+    }
+
+    /**
+     * Add API.Bible's credit to a passage that has text.
+     *
+     * API.Bible's terms require apps on its free Starter plan to show a
+     * visible citation and link to API.Bible with the content.
+     *
+     * @param   BiblePassageResult  $result  The passage
+     *
+     * @return  BiblePassageResult  The same passage
+     *
+     * @since   1.1.34
+     */
+    private function credited(BiblePassageResult $result): BiblePassageResult
+    {
+        if ($result->hasText()) {
+            $result->creditName = self::CREDIT_NAME;
+            $result->creditUrl  = self::CREDIT_URL;
+        }
+
+        return $result;
+    }
+
+    /**
+     * Fetch a passage, from the cache or from API.Bible.
+     *
+     * @param   string  $reference    Reference string
+     * @param   string  $translation  Translation abbreviation
+     *
+     * @return  BiblePassageResult
+     *
+     * @since   1.0.0
+     */
+    private function fetchPassage(string $reference, string $translation): BiblePassageResult
     {
         if (empty($this->apiKey)) {
             Log::add('ApiBible: No API key configured', Log::WARNING, 'cwmscripture.bible');
@@ -166,7 +235,7 @@ class ApiBibleProvider extends AbstractBibleProvider
      *
      * @since   1.1.13
      */
-    public function getPassageFor(ScriptureReference $ref, string $translation): BiblePassageResult
+    private function fetchPassageFor(ScriptureReference $ref, string $translation): BiblePassageResult
     {
         $reference = ScriptureHelper::formatReference(
             $ref->booknumber,

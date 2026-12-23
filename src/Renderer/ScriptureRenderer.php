@@ -82,6 +82,74 @@ class ScriptureRenderer
     }
 
     /**
+     * The passage's copyright line and, where its source asks for one, the
+     * credit linking to that source, as one `.scripture-copyright` block.
+     *
+     * Consumers that render passages themselves, such as ScriptureLinks, use
+     * this so every rendering shows the same credit.
+     *
+     * @param   BiblePassageResult  $result  The passage
+     *
+     * @return  string  HTML, or an empty string when there is neither
+     *
+     * @since   1.1.34
+     */
+    public static function copyrightHtml(BiblePassageResult $result): string
+    {
+        $parts = [];
+
+        if ($result->copyright !== '') {
+            $parts[] = htmlspecialchars($result->copyright);
+        }
+
+        if ($result->hasCredit()) {
+            $parts[] = self::creditHtml($result);
+        }
+
+        if ($parts === []) {
+            return '';
+        }
+
+        return '<div class="scripture-copyright">' . implode(' ', $parts) . '</div>';
+    }
+
+    /**
+     * The credit a passage's source asks for, such as "Scripture provided by
+     * API.Bible", with the name linked when the source gives a link.
+     *
+     * Falls back to English where the library's language file isn't loaded,
+     * so the credit never shows as a raw language key.
+     *
+     * @param   BiblePassageResult  $result  The passage
+     *
+     * @return  string  HTML, or an empty string when the source asks for none
+     *
+     * @since   1.1.34
+     */
+    public static function creditHtml(BiblePassageResult $result): string
+    {
+        if (!$result->hasCredit()) {
+            return '';
+        }
+
+        $name = htmlspecialchars($result->creditName);
+
+        if ($result->creditUrl !== '') {
+            $name = '<a href="' . htmlspecialchars($result->creditUrl) . '" target="_blank" rel="noopener">'
+                . $name . '</a>';
+        }
+
+        $key  = 'LIB_CWMSCRIPTURE_PROVIDED_BY';
+        $text = Text::_($key);
+
+        if ($text === $key) {
+            $text = 'Scripture provided by %s';
+        }
+
+        return '<span class="scripture-credit">' . \sprintf($text, $name) . '</span>';
+    }
+
+    /**
      * Render a text-based scripture passage.
      *
      * @param   BiblePassageResult  $result       The passage result
@@ -102,12 +170,7 @@ class ScriptureRenderer
         $wa = self::getAssetManager();
         $wa->useStyle('lib_cwmscripture.scripture-text');
 
-        $copyrightHtml = '';
-
-        if (!empty($result->copyright)) {
-            $copyrightHtml = '<div class="scripture-copyright">'
-                . htmlspecialchars($result->copyright) . '</div>';
-        }
+        $copyrightHtml = self::copyrightHtml($result);
 
         $passage = '';
 
