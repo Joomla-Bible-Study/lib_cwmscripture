@@ -63,6 +63,23 @@ class BiblePassageResult
     public bool $isHtml;
 
     /**
+     * The name of the service that supplied the passage, when its terms ask
+     * for a visible credit, such as "API.Bible". Empty for none.
+     *
+     * @var  string
+     * @since  1.1.34
+     */
+    public string $creditName = '';
+
+    /**
+     * The link the credit points to. Empty for none.
+     *
+     * @var  string
+     * @since  1.1.34
+     */
+    public string $creditUrl = '';
+
+    /**
      * Constructor.
      *
      * @param   string  $text         The passage text
@@ -85,6 +102,18 @@ class BiblePassageResult
         $this->translation = $translation;
         $this->copyright   = $copyright;
         $this->isHtml      = $isHtml;
+    }
+
+    /**
+     * Whether the passage carries a credit to show with it.
+     *
+     * @return  bool
+     *
+     * @since  1.1.34
+     */
+    public function hasCredit(): bool
+    {
+        return $this->creditName !== '';
     }
 
     /**
