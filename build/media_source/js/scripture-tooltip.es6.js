@@ -82,8 +82,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         let html = `<div class="proclaim-tooltip-body">${data.text}</div>`;
 
-        if (data.copyright) {
-            html += `<div class="proclaim-tooltip-copyright">${data.copyright}</div>`;
+        // The credit is fixed markup from the library's renderer, such as
+        // API.Bible's linked credit, which its terms ask to be shown.
+        const footer = [data.copyright, data.credit].filter(Boolean).join(' ');
+
+        if (footer) {
+            html += `<div class="proclaim-tooltip-copyright">${footer}</div>`;
         }
 
         return html;

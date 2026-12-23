@@ -118,6 +118,68 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     /**
+     * Read the copyright line beside a passage body: its plain text, and the
+     * credit markup inside it, such as API.Bible's linked credit.
+     *
+     * @param {HTMLElement} body  The .scripture-body element
+     * @returns {{copyright: string, credit: string}}
+     */
+    const readFooter = (body) => {
+        const el = body.parentElement ? body.parentElement.querySelector('.scripture-copyright') : null;
+
+        if (!el) {
+            return { copyright: '', credit: '' };
+        }
+
+        const creditEl = el.querySelector('.scripture-credit');
+        const clone = el.cloneNode(true);
+        const cloneCredit = clone.querySelector('.scripture-credit');
+
+        if (cloneCredit) {
+            cloneCredit.remove();
+        }
+
+        return { copyright: clone.textContent.trim(), credit: creditEl ? creditEl.outerHTML : '' };
+    };
+
+    /**
+     * Write the copyright line beside a passage body: the copyright as text,
+     * then the credit the passage's source asks for. Creates the line when
+     * the passage first rendered without one.
+     *
+     * @param {HTMLElement} body       The .scripture-body element
+     * @param {string}      copyright  Copyright text
+     * @param {string}      credit     Credit markup from the library's
+     *                                 ScriptureRenderer::creditHtml(), or ''
+     */
+    const writeFooter = (body, copyright, credit) => {
+        let el = body.parentElement ? body.parentElement.querySelector('.scripture-copyright') : null;
+
+        if (!el) {
+            if (!copyright && !credit) {
+                return;
+            }
+
+            el = document.createElement('div');
+            el.className = 'scripture-copyright';
+            body.insertAdjacentElement('afterend', el);
+        }
+
+        el.textContent = copyright;
+
+        if (credit) {
+            if (copyright) {
+                el.append(' ');
+            }
+
+            // Fixed markup from the library's renderer, its values escaped there
+            el.insertAdjacentHTML('beforeend', credit);
+        }
+
+        el.style.display = copyright || credit ? '' : 'none';
+    };
+
+    /**
      * Show a non-destructive error banner below restored scripture content.
      * The banner includes diagnostic info and a retry button.
      * Content is from our own CwmscriptureController — not user input.
@@ -246,10 +308,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         // Server response from CwmscriptureController
                         body.innerHTML = fallbackHtml + data.text;
 
-                        if (copyright) {
-                            copyright.textContent = data.copyright || '';
-                            copyright.style.display = data.copyright ? '' : 'none';
-                        }
+                        writeFooter(body, data.copyright || '', data.credit || '');
                     } else {
                         showRetryButton(body, reference, version, copyright);
                     }
@@ -306,10 +365,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // Cached content from previous successful CwmscriptureController response
             body.innerHTML = cached.body;
 
-            if (copyright) {
-                copyright.textContent = cached.copyright;
-                copyright.style.display = cached.copyright ? '' : 'none';
-            }
+            writeFooter(body, cached.copyright, cached.credit || '');
 
             if (hiddenSelect) {
                 hiddenSelect.value = version;
@@ -342,7 +398,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Save pre-fetch state for rollback
         const previousBody = body.innerHTML;
-        const previousCopyright = copyright ? copyright.textContent : '';
+        const previousFooter = readFooter(body);
 
         // Show loading state — but do NOT update dropdown text or select yet
         body.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>';
@@ -383,10 +439,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     // Body content from CwmscriptureController server response
                     body.innerHTML = fallbackHtml + data.text;
 
-                    if (copyright) {
-                        copyright.textContent = data.copyright || '';
-                        copyright.style.display = data.copyright ? '' : 'none';
-                    }
+                    writeFooter(body, data.copyright || '', data.credit || '');
 
                     if (hiddenSelect) {
                         hiddenSelect.value = version;
@@ -403,6 +456,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     cache.set(version, {
                         body: fallbackHtml + data.text,
                         copyright: data.copyright || '',
+                        credit: data.credit || '',
                     });
 
                     return;
@@ -461,10 +515,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Restoring previously displayed CwmscriptureController content
         body.innerHTML = previousBody;
 
-        if (copyright) {
-            copyright.textContent = previousCopyright;
-            copyright.style.display = previousCopyright ? '' : 'none';
-        }
+        writeFooter(body, previousFooter.copyright, previousFooter.credit);
 
         // Dropdown text and select were never changed, so no rollback needed
 
@@ -500,13 +551,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (scriptureText && initialVersion) {
             const body = scriptureText.querySelector('.scripture-body');
-            const copyright = scriptureText.querySelector('.scripture-copyright');
 
             if (body && body.innerHTML.trim()) {
                 const cache = getCache(switcher);
                 cache.set(initialVersion, {
                     body: body.innerHTML,
-                    copyright: copyright ? copyright.textContent : '',
+                    ...readFooter(body),
                 });
             }
         }
@@ -693,7 +743,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (initScriptureText && select._currentVersion) {
             const initBody = initScriptureText.querySelector('.scripture-body');
-            const initCopyright = initScriptureText.querySelector('.scripture-copyright');
 
             if (initBody && initBody.innerHTML.trim()) {
                 if (!versionCaches.has(select)) {
@@ -702,7 +751,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 versionCaches.get(select).set(select._currentVersion, {
                     body: initBody.innerHTML,
-                    copyright: initCopyright ? initCopyright.textContent : '',
+                    ...readFooter(initBody),
                 });
             }
         }
@@ -744,10 +793,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Cached content from previous successful CwmscriptureController response
                 body.innerHTML = cached.body;
 
-                if (copyright) {
-                    copyright.textContent = cached.copyright;
-                    copyright.style.display = cached.copyright ? '' : 'none';
-                }
+                writeFooter(body, cached.copyright, cached.credit || '');
 
                 select._currentVersion = version;
 
@@ -767,7 +813,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // Save pre-fetch state
             const previousVersion = select._currentVersion;
             const previousBody = body.innerHTML;
-            const previousCopyright = copyright ? copyright.textContent : '';
+            const previousFooter = readFooter(body);
 
             // Show loading — do NOT commit select value change yet
             // Revert the select to previous value during fetch
@@ -811,10 +857,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         // Body content from CwmscriptureController server response
                         body.innerHTML = fallbackHtml + data.text;
 
-                        if (copyright) {
-                            copyright.textContent = data.copyright || '';
-                            copyright.style.display = data.copyright ? '' : 'none';
-                        }
+                        writeFooter(body, data.copyright || '', data.credit || '');
 
                         select.value = version;
                         select._currentVersion = version;
@@ -828,6 +871,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         versionCaches.get(select).set(version, {
                             body: fallbackHtml + data.text,
                             copyright: data.copyright || '',
+                            credit: data.credit || '',
                         });
 
                         return;
@@ -873,10 +917,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // Restoring previously displayed CwmscriptureController content
             body.innerHTML = previousBody;
 
-            if (copyright) {
-                copyright.textContent = previousCopyright;
-                copyright.style.display = previousCopyright ? '' : 'none';
-            }
+            writeFooter(body, previousFooter.copyright, previousFooter.credit);
 
             // Select stays at previousVersion (was reverted before fetch)
             select.disabled = false;
@@ -927,10 +968,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     body.innerHTML = fallbackHtml + data.text;
                     container.classList.remove('scripture-unavailable');
 
-                    if (copyright) {
-                        copyright.textContent = data.copyright || '';
-                        copyright.style.display = data.copyright ? '' : 'none';
-                    }
+                    writeFooter(body, data.copyright || '', data.credit || '');
                 } else {
                     showRetryButton(body, reference, version, copyright);
                 }
