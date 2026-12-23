@@ -18,7 +18,7 @@
     "csso": "^5.0.5",
     "eslint": "^10.17.0",
     "globals": "^17.15.0",
-    "rollup": "^4.70.2",
+    "rollup": "^5.0.3",
     "rollup-plugin-gzip": "^4.2.3"
   },
   "scripts": {
