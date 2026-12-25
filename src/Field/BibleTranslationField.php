@@ -11,10 +11,10 @@
 
 namespace CWM\Library\Scripture\Field;
 
+use CWM\Library\Scripture\Bible\TranslationCatalog;
 use CWM\Library\Scripture\Helper\ScriptureParamsHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Field\GroupedlistField;
-use Joomla\Database\DatabaseInterface;
 use Joomla\Registry\Registry;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -87,26 +87,10 @@ class BibleTranslationField extends GroupedlistField
         $groups       = [];
         $servableOnly = ((string) ($this->element['servable_only'] ?? '')) === 'true';
 
-        // Determine which online provider sources are enabled
-        $enabledSources = [];
-
-        if ($servableOnly) {
-            try {
-                $pluginParams = ScriptureParamsHelper::getParams();
-            } catch (\Exception $e) {
-                $pluginParams = new Registry();
-            }
-
-            $gdprMode = (int) $pluginParams->get('gdpr_mode', 0) === 1;
-
-            if (!$gdprMode && (int) $pluginParams->get('provider_getbible', 1) === 1) {
-                $enabledSources[] = 'getbible';
-            }
-
-            if (!$gdprMode && (int) $pluginParams->get('provider_api_bible', 0) === 1
-                && !empty($pluginParams->get('api_bible_api_key', ''))) {
-                $enabledSources[] = 'api_bible';
-            }
+        try {
+            $pluginParams = ScriptureParamsHelper::getParams();
+        } catch (\Exception $e) {
+            $pluginParams = new Registry();
         }
 
         // Detect admin language for sorting priority
@@ -122,25 +106,27 @@ class BibleTranslationField extends GroupedlistField
         $byLanguage = [];
 
         try {
-            $db    = Factory::getContainer()->get(DatabaseInterface::class);
-            $query = $db->createQuery()
-                ->select($db->quoteName(['abbreviation', 'name', 'language', 'installed', 'source']))
-                ->from($db->quoteName('#__bsms_bible_translations'))
-                ->order($db->quoteName('language') . ' ASC, ' . $db->quoteName('name') . ' ASC');
-            $db->setQuery($query);
-            $translations = $db->loadObjectList();
+            // One entry per text; in servable_only mode, only what can be served.
+            $translations = TranslationCatalog::offered($pluginParams, $servableOnly);
+
+            // A saved value stays selectable, so saving the form doesn't change it.
+            $current = strtolower((string) $this->value);
+
+            if ($current !== '' && !\in_array($current, array_map(static fn ($row) => strtolower((string) $row->abbreviation), $translations), true)) {
+                foreach (TranslationCatalog::rows() as $row) {
+                    if (strtolower((string) $row->abbreviation) === $current) {
+                        $translations[] = $row;
+
+                        break;
+                    }
+                }
+            }
 
             if (!empty($translations)) {
                 foreach ($translations as $row) {
                     $installed = (int) $row->installed === 1;
-
-                    // In servable_only mode, skip translations that can't be served
-                    if ($servableOnly && !$installed && !\in_array($row->source, $enabledSources, true)) {
-                        continue;
-                    }
-
-                    $langCode = substr($row->language ?? '', 0, 2);
-                    $langName = self::LANGUAGE_NAMES[$langCode] ?? ucfirst($langCode ?: 'Other');
+                    $langCode  = substr($row->language ?? '', 0, 2);
+                    $langName  = self::LANGUAGE_NAMES[$langCode] ?? ucfirst($langCode ?: 'Other');
 
                     $label = $row->name . ' (' . strtoupper($row->abbreviation) . ')';
 

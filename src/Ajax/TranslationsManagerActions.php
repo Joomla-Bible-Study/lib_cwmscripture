@@ -12,6 +12,7 @@
 namespace CWM\Library\Scripture\Ajax;
 
 use CWM\Library\Scripture\Bible\AbstractBibleProvider;
+use CWM\Library\Scripture\Bible\TranslationCatalog;
 use CWM\Library\Scripture\Helper\ScriptureParamsHelper;
 use CWM\Library\Scripture\Importer\BibleImporter;
 use Joomla\CMS\Factory;
@@ -431,6 +432,17 @@ final class TranslationsManagerActions
             }
 
             // Sum total installed size; attach usage counts
+            // One entry per text, as the version lists show them. A copy that
+            // messages still use stays, so its usage is visible.
+            $offered = array_map(
+                static fn ($row) => $row->abbreviation,
+                TranslationCatalog::filter($translations, TranslationCatalog::servableSources($pluginParams), false)
+            );
+            $translations = array_values(array_filter(
+                $translations,
+                static fn ($t) => \in_array($t->abbreviation, $offered, true) || isset($usageCounts[$t->abbreviation])
+            ));
+
             $totalSize = 0;
 
             foreach ($translations as $t) {

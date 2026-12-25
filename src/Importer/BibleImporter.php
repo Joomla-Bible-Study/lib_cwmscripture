@@ -11,6 +11,7 @@
 
 namespace CWM\Library\Scripture\Importer;
 
+use CWM\Library\Scripture\Bible\TranslationCatalog;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Log\Log;
 use Joomla\Database\DatabaseInterface;
@@ -335,6 +336,9 @@ class BibleImporter
      */
     public static function removeTranslation(string $abbreviation): void
     {
+        // The catalog's rows change, so lists and lookups re-read them.
+        TranslationCatalog::reset();
+
         if (self::isCoreTranslation($abbreviation)) {
             throw new \RuntimeException(
                 \sprintf('Cannot remove core translation %s', strtoupper($abbreviation))
@@ -368,6 +372,9 @@ class BibleImporter
      */
     public static function removeAllTranslations(): int
     {
+        // The catalog's rows change, so lists and lookups re-read them.
+        TranslationCatalog::reset();
+
         $db    = Factory::getContainer()->get(DatabaseInterface::class);
         $query = $db->createQuery()
             ->select($db->quoteName('abbreviation'))
@@ -405,6 +412,9 @@ class BibleImporter
      */
     public static function removeProviderEntries(string $source): int
     {
+        // The catalog's rows change, so lists and lookups re-read them.
+        TranslationCatalog::reset();
+
         $db    = Factory::getContainer()->get(DatabaseInterface::class);
         $query = $db->createQuery()
             ->delete($db->quoteName('#__bsms_bible_translations'))
@@ -426,6 +436,9 @@ class BibleImporter
      */
     public static function seedGetBibleCatalog(): int
     {
+        // The catalog's rows change, so lists and lookups re-read them.
+        TranslationCatalog::reset();
+
         $db = Factory::getContainer()->get(DatabaseInterface::class);
 
         $query = $db->createQuery()
@@ -568,6 +581,9 @@ class BibleImporter
      */
     private static function updateTranslationRecord(string $abbreviation, int $verseCount, array $metadata, int $dataSize = 0): void
     {
+        // The catalog's rows change, so lists and lookups re-read them.
+        TranslationCatalog::reset();
+
         $db = Factory::getContainer()->get(DatabaseInterface::class);
 
         $name      = $metadata['translation'] ?? strtoupper($abbreviation);
