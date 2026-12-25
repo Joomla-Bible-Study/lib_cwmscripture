@@ -86,6 +86,38 @@ class ConsumerApiContractTest extends TestCase
     }
 
     /**
+     * Static entry points on other classes that consumers call.
+     *
+     * @return array<string, array{0: class-string, 1: string}>
+     */
+    public static function consumerFacingStaticMethods(): array
+    {
+        return [
+            // Proclaim: Cwmshowscripture, CwmscriptureLookupHelper. ScriptureLinks: fetchPassage().
+            'lookup'           => [\CWM\Library\Scripture\Bible\BibleProviderFactory::class, 'lookup'],
+            // Proclaim: Cwmshowscripture's switcher, CwmbibleVersionHelper.
+            'offered'          => [\CWM\Library\Scripture\Bible\TranslationCatalog::class, 'offered'],
+            'preferred'        => [\CWM\Library\Scripture\Bible\TranslationCatalog::class, 'preferred'],
+            // ScriptureLinks: servesVersion().
+            'rows'             => [\CWM\Library\Scripture\Bible\TranslationCatalog::class, 'rows'],
+        ];
+    }
+
+    #[DataProvider('consumerFacingStaticMethods')]
+    #[TestDox('$class::$method() is still a public static method')]
+    public function testConsumerFacingStaticMethodsStillExist(string $class, string $method): void
+    {
+        self::assertTrue(
+            method_exists($class, $method),
+            "{$class}::{$method}() is called by code outside this repository. Deprecate it for a release before removing."
+        );
+
+        $reflection = new \ReflectionMethod($class, $method);
+
+        self::assertTrue($reflection->isPublic() && $reflection->isStatic(), "{$method}() must stay public and static.");
+    }
+
+    /**
      * The pairing that actually broke: this class logs to a category, so it has
      * to offer a way to register a logger for it. Losing either half silently
      * discards everything logged.

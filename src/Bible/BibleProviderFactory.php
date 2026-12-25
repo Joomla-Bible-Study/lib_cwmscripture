@@ -15,6 +15,7 @@ use CWM\Library\Scripture\Bible\Provider\ApiBibleProvider;
 use CWM\Library\Scripture\Bible\Provider\BibleBrainProvider;
 use CWM\Library\Scripture\Bible\Provider\GetBibleProvider;
 use CWM\Library\Scripture\Bible\Provider\LocalProvider;
+use CWM\Library\Scripture\Helper\ScriptureReference;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Log\Log;
 use Joomla\Database\DatabaseInterface;
@@ -182,6 +183,185 @@ class BibleProviderFactory
         }
 
         return self::getProvider('local');
+    }
+
+    /**
+     * Look up a passage the way every consumer should: one copy per text, then
+     * the local fallbacks.
+     *
+     * The copies of the requested text are tried in the catalog's order (a
+     * copy downloaded to the site, then GetBible, then API.Bible), so a saved
+     * "engkjv" reference is served by the site's own KJV. A copy with no text
+     * for the passage hands over to the next one: the local KJV has no
+     * Apocrypha, so Tobit still comes from API.Bible. Each copy is also tried
+     * from the local verses when its provider has no text.
+     *
+     * With $fallbackToDefault, a passage no copy serves is then tried locally
+     * in the default version and in the bundled KJV, and the answer is marked
+     * as a fallback.
+     *
+     * @param   string                   $reference          Reference string, e.g. "John 3:16"
+     * @param   string                   $version            Requested abbreviation
+     * @param   Registry                 $params             Scripture settings (provider_*, keys, gdpr_mode, cache_days, default_version)
+     * @param   ScriptureReference|null  $ref                Parsed reference, used by providers that support it
+     * @param   bool                     $fallbackToDefault  Whether to fall back to the default version and the KJV
+     *
+     * @return  PassageLookup
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function lookup(
+        string $reference,
+        string $version,
+        Registry $params,
+        ?ScriptureReference $ref = null,
+        bool $fallbackToDefault = true
+    ): PassageLookup {
+        $candidates = TranslationCatalog::candidates(
+            $version,
+            TranslationCatalog::rows(),
+            TranslationCatalog::servableSources($params)
+        );
+
+        $fallbacks = [];
+
+        if ($fallbackToDefault) {
+            $default   = (string) $params->get('default_version', 'kjv');
+            $fallbacks = array_values(array_unique(array_filter([$default !== '' ? $default : 'kjv', 'kjv'])));
+        }
+
+        $cacheTtl = max(0, (int) $params->get('cache_days', 30)) * 86400;
+
+        return self::lookupThrough(
+            $reference,
+            $version,
+            $ref,
+            $candidates,
+            $fallbacks,
+            static fn (string $abbreviation): BibleProviderInterface => self::getProviderForTranslation($abbreviation, $params),
+            static fn (): BibleProviderInterface => self::getProvider('local'),
+            $cacheTtl
+        );
+    }
+
+    /**
+     * The lookup itself, with the providers supplied by the caller.
+     *
+     * @param   string                   $reference   Reference string
+     * @param   string                   $requested   Requested abbreviation
+     * @param   ScriptureReference|null  $ref         Parsed reference
+     * @param   list<string>             $candidates  Copies of the requested text, in order
+     * @param   list<string>             $fallbacks   Other versions to try locally, in order
+     * @param   callable                 $providerFor  fn(string $abbreviation): BibleProviderInterface
+     * @param   callable                 $local        fn(): BibleProviderInterface, the local provider
+     * @param   int                      $cacheTtl    Cache lifetime in seconds; 0 keeps each provider's own
+     *
+     * @return  PassageLookup
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function lookupThrough(
+        string $reference,
+        string $requested,
+        ?ScriptureReference $ref,
+        array $candidates,
+        array $fallbacks,
+        callable $providerFor,
+        callable $local,
+        int $cacheTtl = 0
+    ): PassageLookup {
+        $last         = new BiblePassageResult('', $reference, $requested);
+        $lastProvider = '';
+        $transient    = false;
+        $tried        = [];
+
+        foreach ($candidates as $abbreviation) {
+            $abbreviation = (string) $abbreviation;
+            $tried[]      = strtolower($abbreviation);
+
+            try {
+                $provider = $providerFor($abbreviation);
+
+                if ($cacheTtl > 0 && $provider instanceof AbstractBibleProvider) {
+                    $provider->setCacheTtl($cacheTtl);
+                }
+
+                $result       = self::fetchFrom($provider, $reference, $ref, $abbreviation);
+                $lastProvider = $provider->getName();
+
+                if ($result->hasText()) {
+                    return new PassageLookup($result, $requested, $abbreviation, $lastProvider);
+                }
+
+                $last      = $result;
+                $transient = $provider instanceof AbstractBibleProvider && $provider->isLastErrorTransient();
+
+                if ($provider->getName() !== 'local') {
+                    $localResult = self::fetchFrom($local(), $reference, $ref, $abbreviation);
+
+                    if ($localResult->hasText()) {
+                        return new PassageLookup($localResult, $requested, $abbreviation, 'local');
+                    }
+                }
+            } catch (\Throwable $e) {
+                Log::add(
+                    'Lookup of "' . $reference . '" (' . $abbreviation . ') failed: ' . $e->getMessage(),
+                    Log::WARNING,
+                    'cwmscripture.bible'
+                );
+            }
+        }
+
+        foreach ($fallbacks as $fallback) {
+            $fallback = (string) $fallback;
+
+            if (\in_array(strtolower($fallback), $tried, true)) {
+                continue;
+            }
+
+            $tried[] = strtolower($fallback);
+
+            try {
+                $result = self::fetchFrom($local(), $reference, $ref, $fallback);
+
+                if ($result->hasText()) {
+                    return new PassageLookup($result, $requested, $fallback, 'local', false, true);
+                }
+            } catch (\Throwable $e) {
+                Log::add(
+                    'Local fallback for "' . $reference . '" (' . $fallback . ') failed: ' . $e->getMessage(),
+                    Log::WARNING,
+                    'cwmscripture.bible'
+                );
+            }
+        }
+
+        return new PassageLookup($last, $requested, $requested, $lastProvider, $transient);
+    }
+
+    /**
+     * Ask a provider for a passage, by the parsed reference when it can take one.
+     *
+     * @param   BibleProviderInterface   $provider      The provider
+     * @param   string                   $reference     Reference string
+     * @param   ScriptureReference|null  $ref           Parsed reference
+     * @param   string                   $abbreviation  Translation abbreviation
+     *
+     * @return  BiblePassageResult
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function fetchFrom(
+        BibleProviderInterface $provider,
+        string $reference,
+        ?ScriptureReference $ref,
+        string $abbreviation
+    ): BiblePassageResult {
+        if ($ref !== null && $ref->booknumber > 0 && method_exists($provider, 'getPassageFor')) {
+            return $provider->getPassageFor($ref, $abbreviation);
+        }
+
+        return $provider->getPassage($reference, $abbreviation);
     }
 
     /**
