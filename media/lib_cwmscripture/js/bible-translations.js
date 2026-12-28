@@ -113,8 +113,6 @@
             bibleDownloadedAt: config.dataset.strBibleDownloadedAt,
             updateAvailable: config.dataset.strUpdateAvailable,
             updateAvailableDesc: config.dataset.strUpdateAvailableDesc,
-            versionUnknown: config.dataset.strVersionUnknown,
-            versionUnknownDesc: config.dataset.strVersionUnknownDesc,
             update: config.dataset.strUpdate,
             filterUpdates: config.dataset.strFilterUpdates,
             updateCheckFailed: config.dataset.strUpdateCheckFailed,
@@ -997,6 +995,7 @@
                 const isOnlineOnly = t.source === 'api_bible';
 
                 // Status badges
+                const needsUpdate = ['outdated', 'unknown'].includes(t.update_status);
                 let statusBadge;
 
                 if (isSuggested) {
@@ -1021,10 +1020,8 @@
                     }
 
                     // GetBible has changed this copy, or its version isn't known.
-                    if (t.update_status === 'outdated') {
+                    if (needsUpdate) {
                         statusBadge += ` <span class="badge bg-warning text-dark" title="${esc(strings.updateAvailableDesc)}">${strings.updateAvailable}</span>`;
-                    } else if (t.update_status === 'unknown') {
-                        statusBadge += ` <span class="badge bg-light text-dark border" title="${esc(strings.versionUnknownDesc)}">${strings.versionUnknown}</span>`;
                     }
                 }
 
@@ -1041,8 +1038,8 @@
 
                 let actionBtn;
 
-                // An outdated copy's refresh button says what it does.
-                const refreshBtn = t.update_status === 'outdated'
+                // A copy needing an update gets a refresh button that says so.
+                const refreshBtn = needsUpdate
                     ? `<button type="button" class="btn btn-sm btn-warning btn-refresh-translation" data-abbr="${esc(t.abbreviation)}" title="${esc(strings.updateAvailableDesc)}">`
                         + `<i class="icon-refresh" aria-hidden="true"></i> ${strings.update}</button>`
                     : null;
