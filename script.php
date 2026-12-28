@@ -134,6 +134,9 @@ return new class () implements InstallerScriptInterface {
         // install SQL and only runs update SQL, which may be empty.
         $this->ensureTables($adapter);
 
+        // Columns added after the tables, which update SQL can't add safely.
+        $this->ensureColumns();
+
         // Seed the GetBible translation catalog if needed
         try {
             $this->seedTranslationCatalog();
@@ -452,6 +455,56 @@ return new class () implements InstallerScriptInterface {
             return $manifest['version'] ?? '0.0.0';
         } catch (\Throwable) {
             return '0.0.0';
+        }
+    }
+
+    /**
+     * Add the translation-update columns where the translations table lacks them.
+     *
+     * Update SQL can't do this. Joomla replays every library update file on
+     * every upgrade (see ManifestTest::testUpdateSqlIsIdempotent), and MySQL 8
+     * has no ADD COLUMN IF NOT EXISTS, so a plain ALTER would fail the second
+     * time. Checking first also covers a table another extension created.
+     *
+     * The columns are nullable, so rows and consumers that predate them keep
+     * working.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function ensureColumns(): void
+    {
+        $columns = [
+            'sha'               => "VARCHAR(64) NULL DEFAULT NULL COMMENT 'GetBible checksum of the downloaded text' AFTER `downloaded_at`",
+            'latest_sha'        => "VARCHAR(64) NULL DEFAULT NULL COMMENT 'Checksum GetBible last published' AFTER `sha`",
+            'latest_checked_at' => "DATETIME NULL DEFAULT NULL COMMENT 'When latest_sha was read' AFTER `latest_sha`",
+        ];
+
+        try {
+            $db       = Factory::getContainer()->get(DatabaseInterface::class);
+            $existing = $db->getTableColumns('#__bsms_bible_translations', false);
+        } catch (\Throwable $e) {
+            Log::add('lib_cwmscripture: could not read the translations table: ' . $e->getMessage(), Log::WARNING, 'cwmscripture.install');
+
+            return;
+        }
+
+        foreach ($columns as $name => $definition) {
+            if (isset($existing[$name])) {
+                continue;
+            }
+
+            try {
+                $db->setQuery(
+                    'ALTER TABLE ' . $db->quoteName('#__bsms_bible_translations')
+                    . ' ADD COLUMN ' . $db->quoteName($name) . ' ' . $definition
+                )->execute();
+            } catch (\Throwable $e) {
+                Log::add('lib_cwmscripture: could not add column ' . $name . ': ' . $e->getMessage(), Log::WARNING, 'cwmscripture.install');
+
+                return;
+            }
         }
     }
 

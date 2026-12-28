@@ -111,6 +111,10 @@
             bibleUpdatingAll: config.dataset.strBibleUpdatingAll,
             bibleUpdateAllComplete: config.dataset.strBibleUpdateAllComplete,
             bibleDownloadedAt: config.dataset.strBibleDownloadedAt,
+            updateAvailableDesc: config.dataset.strUpdateAvailableDesc,
+            update: config.dataset.strUpdate,
+            filterUpdates: config.dataset.strFilterUpdates,
+            updateCheckFailed: config.dataset.strUpdateCheckFailed,
         };
 
         const gdprMode = parseInt(config.dataset.gdprMode, 10) === 1;
@@ -456,6 +460,7 @@
                 <option value="installed">${strings.filterInstalled}</option>
                 <option value="not_installed">${strings.filterNotInstalled}</option>
                 <option value="in_use">${strings.filterInUse}</option>
+                <option value="updates">${strings.filterUpdates}</option>
             </select>`;
             toolbar.appendChild(statusCol);
 
@@ -560,6 +565,10 @@
                 }
 
                 if (filters.status === 'in_use' && usageCount === 0) {
+                    return false;
+                }
+
+                if (filters.status === 'updates' && !['outdated', 'unknown'].includes(t.update_status)) {
                     return false;
                 }
 
@@ -802,6 +811,12 @@
                     // Refresh the Default Bible Version dropdown with current data
                     refreshDefaultVersionDropdown();
 
+                    // The daily comparison with GetBible couldn't run: say so
+                    // rather than let every copy look current.
+                    if (data.update_check === 'failed' && strings.updateCheckFailed) {
+                        Joomla.renderMessages({ warning: [strings.updateCheckFailed] });
+                    }
+
                     // Handle bundled auto-downloads
                     handleBundledAutoDownload(data.translations);
 
@@ -979,6 +994,7 @@
                 const isOnlineOnly = t.source === 'api_bible';
 
                 // Status badges
+                const needsUpdate = ['outdated', 'unknown'].includes(t.update_status);
                 let statusBadge;
 
                 if (isSuggested) {
@@ -1001,6 +1017,7 @@
                     if (usageCount > 0) {
                         statusBadge += ` <span class="badge bg-info" title="${fmt(strings.usageCount, usageCount)}">${strings.usageBadge}</span>`;
                     }
+
                 }
 
                 const verseCount = isInstalled ? t.verse_count : '-';
@@ -1016,16 +1033,22 @@
 
                 let actionBtn;
 
+                // A copy needing an update gets a refresh button that says so.
+                const refreshBtn = needsUpdate
+                    ? `<button type="button" class="btn btn-sm btn-warning btn-refresh-translation" data-abbr="${esc(t.abbreviation)}" title="${esc(strings.updateAvailableDesc)}">`
+                        + `<i class="icon-refresh" aria-hidden="true"></i> ${strings.update}</button>`
+                    : null;
+
                 if (isInstalled && isBundled) {
                     // Core translations: refresh button only (cannot be removed)
                     actionBtn = `<div class="d-flex align-items-center gap-1">`
-                        + `<button type="button" class="btn btn-sm btn-outline-primary btn-refresh-translation" data-abbr="${esc(t.abbreviation)}" title="${strings.bibleRefresh}">`
-                        + `<i class="icon-refresh" aria-hidden="true"></i> ${strings.bibleRefresh}</button></div>`
+                        + (refreshBtn ?? (`<button type="button" class="btn btn-sm btn-outline-primary btn-refresh-translation" data-abbr="${esc(t.abbreviation)}" title="${strings.bibleRefresh}">`
+                        + `<i class="icon-refresh" aria-hidden="true"></i> ${strings.bibleRefresh}</button>`)) + '</div>'
                         + downloadedInfo;
                 } else if (isInstalled) {
                     actionBtn = `<div class="d-flex align-items-center gap-1">`
-                        + `<button type="button" class="btn btn-sm btn-outline-primary btn-refresh-translation" data-abbr="${esc(t.abbreviation)}" title="${strings.bibleRefresh}">`
-                        + `<i class="icon-refresh" aria-hidden="true"></i></button>`
+                        + (refreshBtn ?? (`<button type="button" class="btn btn-sm btn-outline-primary btn-refresh-translation" data-abbr="${esc(t.abbreviation)}" title="${strings.bibleRefresh}">`
+                        + `<i class="icon-refresh" aria-hidden="true"></i></button>`))
                         + `<button type="button" class="btn btn-sm btn-danger btn-remove-translation" data-abbr="${esc(t.abbreviation)}">${strings.remove}</button></div>`
                         + downloadedInfo;
                 } else if (isOnlineOnly) {

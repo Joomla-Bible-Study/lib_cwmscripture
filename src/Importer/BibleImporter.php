@@ -57,6 +57,22 @@ class BibleImporter
     private const HTTP_TIMEOUT = 120;
 
     /**
+     * Seconds to wait for a checksum, which is small.
+     *
+     * @var    int
+     * @since  __DEPLOY_VERSION__
+     */
+    private const CHECK_TIMEOUT = 15;
+
+    /**
+     * Whether the translations table has the update-tracking columns, once checked.
+     *
+     * @var    bool|null
+     * @since  __DEPLOY_VERSION__
+     */
+    private static ?bool $hasUpdateColumns = null;
+
+    /**
      * Download and import a translation from GetBible.net API.
      *
      * @param   string  $abbreviation  Translation abbreviation (e.g. "kjv", "web")
@@ -100,6 +116,10 @@ class BibleImporter
         $http    = $factory->getHttp();
         $headers = ['Accept' => 'application/json'];
 
+        // The checksum of the text about to be fetched. It is read again
+        // afterwards and kept only if it didn't change during the download.
+        $shaBefore = self::fetchSha($http, $abbreviation);
+
         $booksUrl = self::API_BASE_URL . $abbreviation . '/books.json';
 
         try {
@@ -128,40 +148,29 @@ class BibleImporter
             return -1;
         }
 
-        $db         = Factory::getContainer()->get(DatabaseInterface::class);
-        $totalCount = 0;
-        $totalSize  = 0;
-        $batch      = [];
-        $metadata   = [];
-
-        self::removeTranslationVerses($abbreviation);
+        // Every book is fetched before the stored copy is touched. A book
+        // that can't be fetched stops the download and leaves the copy the
+        // site already has, so a failed update never leaves a partial Bible.
+        $rows      = [];
+        $totalSize = 0;
+        $metadata  = [];
 
         foreach ($books as $bookInfo) {
             if (!\is_array($bookInfo) || !isset($bookInfo['nr'])) {
                 continue;
             }
 
-            $bookNr  = (int) $bookInfo['nr'];
-            $bookUrl = self::API_BASE_URL . $abbreviation . '/' . $bookNr . '.json';
+            $bookNr   = (int) $bookInfo['nr'];
+            $bookData = self::fetchBook($http, $abbreviation, $bookNr);
 
-            try {
-                $bookResponse = $http->get($bookUrl, [], self::HTTP_TIMEOUT);
+            if ($bookData === null) {
+                Log::add(
+                    'BibleImporter: book ' . $bookNr . ' of "' . $abbreviation . '" could not be fetched; the stored copy is unchanged',
+                    Log::ERROR,
+                    'cwmscripture.bible'
+                );
 
-                if ($bookResponse->getStatusCode() !== 200) {
-                    continue;
-                }
-
-                try {
-                    $bookData = json_decode((string) $bookResponse->getBody(), true, 512, JSON_THROW_ON_ERROR);
-                } catch (\JsonException) {
-                    continue;
-                }
-
-                if (!\is_array($bookData) || !isset($bookData['chapters'])) {
-                    continue;
-                }
-            } catch (\Exception $e) {
-                continue;
+                return -1;
             }
 
             if (empty($metadata)) {
@@ -184,31 +193,127 @@ class BibleImporter
                     }
 
                     $totalSize += \strlen($verseData['text']);
-                    $batch[]    = [
+                    $rows[]     = [
                         'translation' => $abbreviation,
                         'book'        => $bookNr,
                         'chapter'     => $chapterNumber,
                         'verse'       => (int) $verseData['verse'],
                         'text'        => $verseData['text'],
                     ];
-
-                    if (\count($batch) >= self::BATCH_SIZE) {
-                        self::insertBatch($db, $batch);
-                        $totalCount += \count($batch);
-                        $batch = [];
-                    }
                 }
             }
         }
 
-        if (!empty($batch)) {
-            self::insertBatch($db, $batch);
-            $totalCount += \count($batch);
+        if ($rows === []) {
+            Log::add('BibleImporter: no verses found for "' . $abbreviation . '"; the stored copy is unchanged', Log::ERROR, 'cwmscripture.bible');
+
+            return -1;
         }
 
-        self::updateTranslationRecord($abbreviation, $totalCount, $metadata, $totalSize);
+        $shaAfter = self::fetchSha($http, $abbreviation);
+        $sha      = ($shaBefore !== null && $shaBefore === $shaAfter) ? $shaBefore : null;
 
-        return $totalCount;
+        // Replace the copy in one transaction: lookups read the old verses
+        // until the new ones are committed, and an error puts the old back.
+        $db = Factory::getContainer()->get(DatabaseInterface::class);
+        $db->transactionStart();
+
+        try {
+            self::removeTranslationVerses($abbreviation);
+
+            foreach (array_chunk($rows, self::BATCH_SIZE) as $batch) {
+                self::insertBatch($db, $batch);
+            }
+
+            self::updateTranslationRecord($abbreviation, \count($rows), $metadata, $totalSize, true, $sha);
+            $db->transactionCommit();
+        } catch (\Throwable $e) {
+            $db->transactionRollback();
+            TranslationCatalog::reset();
+
+            Log::add(
+                'BibleImporter: storing "' . $abbreviation . '" failed, so the earlier copy was kept: ' . $e->getMessage(),
+                Log::ERROR,
+                'cwmscripture.bible'
+            );
+
+            return -1;
+        }
+
+        return \count($rows);
+    }
+
+    /**
+     * Fetch one book of a translation from GetBible.
+     *
+     * @param   \Joomla\Http\Http  $http          HTTP client
+     * @param   string             $abbreviation  Translation abbreviation
+     * @param   int                $bookNr        Book number
+     *
+     * @return  array<string, mixed>|null  The book, with its chapters, or null when it can't be fetched
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function fetchBook($http, string $abbreviation, int $bookNr): ?array
+    {
+        try {
+            $response = $http->get(self::API_BASE_URL . $abbreviation . '/' . $bookNr . '.json', [], self::HTTP_TIMEOUT);
+
+            if ($response->getStatusCode() !== 200) {
+                return null;
+            }
+
+            $book = json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR);
+        } catch (\Throwable) {
+            return null;
+        }
+
+        return \is_array($book) && isset($book['chapters']) && \is_array($book['chapters']) ? $book : null;
+    }
+
+    /**
+     * Fetch the checksum GetBible publishes for a translation.
+     *
+     * @param   \Joomla\Http\Http  $http          HTTP client
+     * @param   string             $abbreviation  Translation abbreviation
+     *
+     * @return  string|null  The checksum, or null when it can't be read
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function fetchSha($http, string $abbreviation): ?string
+    {
+        try {
+            $response = $http->get(self::API_BASE_URL . $abbreviation . '.sha', [], self::CHECK_TIMEOUT);
+
+            if ($response->getStatusCode() !== 200) {
+                return null;
+            }
+
+            return self::normaliseSha((string) $response->getBody());
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    /**
+     * A checksum as GetBible writes it, or null for anything else.
+     *
+     * @param   mixed  $sha  The value read
+     *
+     * @return  string|null  The lowercase hex checksum, or null
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function normaliseSha(mixed $sha): ?string
+    {
+        if (!\is_string($sha)) {
+            return null;
+        }
+
+        $sha = strtolower(trim($sha));
+
+        return preg_match('/^[0-9a-f]{40,64}$/', $sha) === 1 ? $sha : null;
     }
 
     /**
@@ -282,7 +387,8 @@ class BibleImporter
             'translation' => $data['translation'] ?? strtoupper($abbreviation),
             'lang'        => $data['lang'] ?? 'en',
         ];
-        self::updateTranslationRecord($abbreviation, $totalCount, $metadata, $totalSize);
+        // Imported from a file, so which GetBible version it is isn't known.
+        self::updateTranslationRecord($abbreviation, $totalCount, $metadata, $totalSize, true, null);
 
         return $totalCount;
     }
@@ -355,6 +461,11 @@ class BibleImporter
             ->set($db->quoteName('data_size') . ' = 0')
             ->where($db->quoteName('abbreviation') . ' = :abbr')
             ->bind(':abbr', $abbreviation);
+
+        if (self::hasUpdateColumns($db)) {
+            $query->set($db->quoteName('sha') . ' = NULL');
+        }
+
         $db->setQuery($query);
         $db->execute();
     }
@@ -574,13 +685,21 @@ class BibleImporter
      * @param   int     $verseCount    Number of verses imported
      * @param   array   $metadata      Metadata with 'translation' and 'lang' keys
      * @param   int     $dataSize      Total stored text size in bytes
+     * @param   bool    $setSha        Whether the verses were replaced, so the stored checksum is set
+     * @param   ?string $sha           GetBible's checksum of the verses stored, or null when it isn't known
      *
      * @return  void
      *
      * @since  1.0.0
      */
-    private static function updateTranslationRecord(string $abbreviation, int $verseCount, array $metadata, int $dataSize = 0): void
-    {
+    private static function updateTranslationRecord(
+        string $abbreviation,
+        int $verseCount,
+        array $metadata,
+        int $dataSize = 0,
+        bool $setSha = false,
+        ?string $sha = null
+    ): void {
         // The catalog's rows change, so lists and lookups re-read them.
         TranslationCatalog::reset();
 
@@ -617,6 +736,16 @@ class BibleImporter
                 ->bind(':size', $dataSize, ParameterType::INTEGER)
                 ->bind(':dlat', $now)
                 ->bind(':abbr', $abbreviation);
+
+            if ($setSha && self::hasUpdateColumns($db)) {
+                $query->set($db->quoteName('sha') . ' = ' . ($sha === null ? 'NULL' : $db->quote($sha)));
+
+                // What was just fetched is GetBible's latest, as of now.
+                if ($sha !== null) {
+                    $query->set($db->quoteName('latest_sha') . ' = ' . $db->quote($sha))
+                        ->set($db->quoteName('latest_checked_at') . ' = ' . $db->quote($now));
+                }
+            }
         } else {
             $now    = Factory::getDate()->toSql();
             $query  = $db->createQuery()
@@ -640,5 +769,44 @@ class BibleImporter
 
         $db->setQuery($query);
         $db->execute();
+
+        // A new row has no checksum column in its insert; set it after.
+        if (!$exists && $setSha && $sha !== null && self::hasUpdateColumns($db)) {
+            $db->setQuery(
+                $db->createQuery()
+                    ->update($db->quoteName('#__bsms_bible_translations'))
+                    ->set($db->quoteName('sha') . ' = ' . $db->quote($sha))
+                    ->set($db->quoteName('latest_sha') . ' = ' . $db->quote($sha))
+                    ->set($db->quoteName('latest_checked_at') . ' = ' . $db->quote($now))
+                    ->where($db->quoteName('abbreviation') . ' = ' . $db->quote($abbreviation))
+            )->execute();
+        }
+    }
+
+    /**
+     * Whether the translations table has the update-tracking columns.
+     *
+     * They arrive with this library's schema update, so a site that hasn't
+     * run it yet, or a table another extension created, may lack them.
+     *
+     * @param   DatabaseInterface  $db  Database driver
+     *
+     * @return  bool
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function hasUpdateColumns(DatabaseInterface $db): bool
+    {
+        if (self::$hasUpdateColumns === null) {
+            try {
+                $columns = $db->getTableColumns('#__bsms_bible_translations', false);
+
+                self::$hasUpdateColumns = isset($columns['sha'], $columns['latest_sha'], $columns['latest_checked_at']);
+            } catch (\Throwable) {
+                return false;
+            }
+        }
+
+        return self::$hasUpdateColumns;
     }
 }
