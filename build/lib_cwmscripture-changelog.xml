@@ -20,6 +20,26 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 1.1.36                                                   -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>lib_cwmscripture</element>
+        <type>library</type>
+        <version>1.1.36</version>
+        <date>2026-12-28</date>
+        <addition>
+            <item>The translations manager shows an Update button on a downloaded translation GetBible has changed, or one whose version was not recorded, with a filter that lists them.</item>
+            <item>For developers: TranslationUpdates, to compare downloaded copies with GetBible.</item>
+        </addition>
+        <change>
+            <item>Update All downloads only the translations that need it.</item>
+        </change>
+        <fix>
+            <item>An update that fails partway keeps the copy the site had, instead of leaving part of a translation.</item>
+        </fix>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 1.1.35                                                   -->
     <!-- ============================================================ -->
     <changelog>
