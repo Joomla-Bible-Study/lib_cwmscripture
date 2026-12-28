@@ -60,7 +60,7 @@ class BibleImporter
      * Seconds to wait for a checksum, which is small.
      *
      * @var    int
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.36
      */
     private const CHECK_TIMEOUT = 15;
 
@@ -68,7 +68,7 @@ class BibleImporter
      * Whether the translations table has the update-tracking columns, once checked.
      *
      * @var    bool|null
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.36
      */
     private static ?bool $hasUpdateColumns = null;
 
@@ -252,7 +252,7 @@ class BibleImporter
      *
      * @return  array<string, mixed>|null  The book, with its chapters, or null when it can't be fetched
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.36
      */
     private static function fetchBook($http, string $abbreviation, int $bookNr): ?array
     {
@@ -279,7 +279,7 @@ class BibleImporter
      *
      * @return  string|null  The checksum, or null when it can't be read
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.36
      */
     private static function fetchSha($http, string $abbreviation): ?string
     {
@@ -303,7 +303,7 @@ class BibleImporter
      *
      * @return  string|null  The lowercase hex checksum, or null
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.36
      */
     public static function normaliseSha(mixed $sha): ?string
     {
@@ -793,7 +793,7 @@ class BibleImporter
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.36
      */
     public static function hasUpdateColumns(DatabaseInterface $db): bool
     {

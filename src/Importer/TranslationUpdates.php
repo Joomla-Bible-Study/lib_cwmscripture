@@ -28,7 +28,7 @@ use Joomla\Registry\Registry;
  * and stores what it found; status(), outdated() and needingUpdate() read
  * only what is stored, so they make no request.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  1.1.36
  */
 final class TranslationUpdates
 {
@@ -36,7 +36,7 @@ final class TranslationUpdates
      * A copy whose checksum matches GetBible's.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.36
      */
     public const CURRENT = 'current';
 
@@ -44,7 +44,7 @@ final class TranslationUpdates
      * A copy whose checksum no longer matches GetBible's.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.36
      */
     public const OUTDATED = 'outdated';
 
@@ -53,7 +53,7 @@ final class TranslationUpdates
      * or imported from a file.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.36
      */
     public const UNKNOWN = 'unknown';
 
@@ -61,7 +61,7 @@ final class TranslationUpdates
      * check() compared the checksums now.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.36
      */
     public const CHECKED = 'checked';
 
@@ -69,7 +69,7 @@ final class TranslationUpdates
      * check() found a comparison from the last day and made no request.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.36
      */
     public const RECENT = 'recent';
 
@@ -78,7 +78,7 @@ final class TranslationUpdates
      * table lacks the tracking columns.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.36
      */
     public const SKIPPED = 'skipped';
 
@@ -86,7 +86,7 @@ final class TranslationUpdates
      * check() could not read GetBible's checksums; nothing stored changed.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.36
      */
     public const FAILED = 'failed';
 
@@ -94,7 +94,7 @@ final class TranslationUpdates
      * Every translation's checksum, in one file.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.36
      */
     private const CHECKSUM_URL = 'https://api.getbible.net/v2/checksum.json';
 
@@ -102,7 +102,7 @@ final class TranslationUpdates
      * Seconds between comparisons.
      *
      * @var    int
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.36
      */
     private const MAX_AGE = 86400;
 
@@ -110,7 +110,7 @@ final class TranslationUpdates
      * Seconds to wait for the checksum file.
      *
      * @var    int
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.36
      */
     private const TIMEOUT = 15;
 
@@ -122,7 +122,7 @@ final class TranslationUpdates
      *
      * @return  string  One of CHECKED, RECENT, SKIPPED or FAILED
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.36
      */
     public static function check(Registry $params, bool $force = false): string
     {
@@ -169,7 +169,7 @@ final class TranslationUpdates
      *
      * @return  int  Rows stored
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.36
      */
     public static function store(DatabaseInterface $db, array $checksums): int
     {
@@ -201,7 +201,7 @@ final class TranslationUpdates
      * @return  string  OUTDATED, UNKNOWN or CURRENT; empty when the copy isn't
      *                  a downloaded GetBible translation, or hasn't been compared
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.36
      */
     public static function status(object $row): string
     {
@@ -230,7 +230,7 @@ final class TranslationUpdates
      *
      * @return  list<object>  Rows with abbreviation and name
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.36
      */
     public static function outdated(): array
     {
@@ -243,7 +243,7 @@ final class TranslationUpdates
      *
      * @return  list<string>  Abbreviations
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.36
      */
     public static function needingUpdate(): array
     {
@@ -260,7 +260,7 @@ final class TranslationUpdates
      *
      * @return  list<object>  Rows with abbreviation and name
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.36
      */
     private static function withStatus(array $statuses): array
     {
@@ -287,7 +287,7 @@ final class TranslationUpdates
      *
      * @return  list<object>
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.36
      */
     private static function downloaded(DatabaseInterface $db): array
     {
@@ -311,7 +311,7 @@ final class TranslationUpdates
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.36
      */
     private static function checkedWithin(DatabaseInterface $db, int $seconds): bool
     {
