@@ -342,7 +342,6 @@ class TranslationsmanagerField extends FormField
             . ' data-str-provider-cleanup-done="' . self::esc(Text::_('LIB_CWMSCRIPTURE_STR_PROVIDER_CLEANUP_DONE')) . '"'
             . ' data-str-bible-refresh="' . self::esc(Text::_('LIB_CWMSCRIPTURE_STR_BIBLE_REFRESH')) . '"'
             . ' data-str-bible-refreshing="' . self::esc(Text::_('LIB_CWMSCRIPTURE_STR_BIBLE_REFRESHING')) . '"'
-            . ' data-str-update-available="' . self::esc(Text::_('LIB_CWMSCRIPTURE_STR_UPDATE_AVAILABLE')) . '"'
             . ' data-str-update-available-desc="' . self::esc(Text::_('LIB_CWMSCRIPTURE_STR_UPDATE_AVAILABLE_DESC')) . '"'
             . ' data-str-update="' . self::esc(Text::_('LIB_CWMSCRIPTURE_STR_UPDATE')) . '"'
             . ' data-str-filter-updates="' . self::esc(Text::_('LIB_CWMSCRIPTURE_STR_FILTER_UPDATES')) . '"'

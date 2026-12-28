@@ -108,7 +108,6 @@ function initBibleTranslations() {
         bibleUpdatingAll: config.dataset.strBibleUpdatingAll,
         bibleUpdateAllComplete: config.dataset.strBibleUpdateAllComplete,
         bibleDownloadedAt: config.dataset.strBibleDownloadedAt,
-        updateAvailable: config.dataset.strUpdateAvailable,
         updateAvailableDesc: config.dataset.strUpdateAvailableDesc,
         update: config.dataset.strUpdate,
         filterUpdates: config.dataset.strFilterUpdates,
@@ -1016,10 +1015,6 @@ function initBibleTranslations() {
                     statusBadge += ` <span class="badge bg-info" title="${fmt(strings.usageCount, usageCount)}">${strings.usageBadge}</span>`;
                 }
 
-                // GetBible has changed this copy, or its version isn't known.
-                if (needsUpdate) {
-                    statusBadge += ` <span class="badge bg-warning text-dark" title="${esc(strings.updateAvailableDesc)}">${strings.updateAvailable}</span>`;
-                }
             }
 
             const verseCount = isInstalled ? t.verse_count : '-';
