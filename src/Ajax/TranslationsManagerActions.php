@@ -15,6 +15,7 @@ use CWM\Library\Scripture\Bible\AbstractBibleProvider;
 use CWM\Library\Scripture\Bible\TranslationCatalog;
 use CWM\Library\Scripture\Helper\ScriptureParamsHelper;
 use CWM\Library\Scripture\Importer\BibleImporter;
+use CWM\Library\Scripture\Importer\TranslationUpdates;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Session\Session;
@@ -342,6 +343,9 @@ final class TranslationsManagerActions
                 BibleImporter::seedGetBibleCatalog();
             }
 
+            // At most once a day: whether GetBible has changed any downloaded copy.
+            $updateCheck = TranslationUpdates::check($pluginParams);
+
             $db = Factory::getContainer()->get(DatabaseInterface::class);
 
             // data_size and downloaded_at are columns added in 10.1.0 — may not
@@ -363,6 +367,13 @@ final class TranslationsManagerActions
 
             if ($hasDownloaded) {
                 $cols[] = 't.downloaded_at';
+            }
+
+            $hasUpdates = BibleImporter::hasUpdateColumns($db);
+
+            if ($hasUpdates) {
+                $cols[] = 't.sha';
+                $cols[] = 't.latest_sha';
             }
 
             $query = $db->createQuery()
@@ -448,12 +459,17 @@ final class TranslationsManagerActions
             foreach ($translations as $t) {
                 $totalSize += (int) ($t->data_size ?? 0);
                 $t->usage_count  = $usageCounts[$t->abbreviation] ?? 0;
+
+                // current, outdated, unknown, or empty when not compared.
+                $t->update_status = $hasUpdates ? TranslationUpdates::status($t) : '';
+                unset($t->sha, $t->latest_sha);
             }
 
             echo json_encode([
                 'success'      => true,
                 'translations' => $translations,
                 'total_size'   => $totalSize,
+                'update_check' => $updateCheck,
             ], JSON_THROW_ON_ERROR);
         } catch (\Throwable $e) {
             echo json_encode([
@@ -628,14 +644,22 @@ final class TranslationsManagerActions
         try {
             @set_time_limit(0);
 
-            $db    = Factory::getContainer()->get(DatabaseInterface::class);
-            $query = $db->createQuery()
-                ->select($db->quoteName('abbreviation'))
-                ->from($db->quoteName('#__bsms_bible_translations'))
-                ->where($db->quoteName('installed') . ' = 1')
-                ->where($db->quoteName('source') . ' = ' . $db->quote('getbible'));
-            $db->setQuery($query);
-            $rows = $db->loadColumn();
+            $db = Factory::getContainer()->get(DatabaseInterface::class);
+
+            if (BibleImporter::hasUpdateColumns($db)) {
+                // Only the copies GetBible has changed, and the ones whose
+                // version isn't known, are fetched again.
+                TranslationUpdates::check($this->params());
+                $rows = TranslationUpdates::needingUpdate();
+            } else {
+                $query = $db->createQuery()
+                    ->select($db->quoteName('abbreviation'))
+                    ->from($db->quoteName('#__bsms_bible_translations'))
+                    ->where($db->quoteName('installed') . ' = 1')
+                    ->where($db->quoteName('source') . ' = ' . $db->quote('getbible'));
+                $db->setQuery($query);
+                $rows = $db->loadColumn();
+            }
 
             $updated = 0;
             $failed  = 0;
@@ -656,7 +680,9 @@ final class TranslationsManagerActions
                 'updated' => $updated,
                 'failed'  => $failed,
                 'total'   => $total,
-                'message' => Text::sprintf('LIB_CWMSCRIPTURE_BIBLE_UPDATE_ALL_COMPLETE', $updated, $failed),
+                'message' => $total === 0
+                    ? Text::_('LIB_CWMSCRIPTURE_BIBLE_UPDATE_ALL_NONE')
+                    : Text::sprintf('LIB_CWMSCRIPTURE_BIBLE_UPDATE_ALL_COMPLETE', $updated, $failed),
             ], JSON_THROW_ON_ERROR);
         } catch (\Throwable $e) {
             echo json_encode([

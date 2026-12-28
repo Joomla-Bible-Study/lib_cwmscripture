@@ -104,6 +104,9 @@ class ConsumerApiContractTest extends TestCase
             'element'          => [\CWM\Library\Scripture\Helper\ScriptureContentPlugin::class, 'element'],
             'isEnabled'        => [\CWM\Library\Scripture\Helper\ScriptureContentPlugin::class, 'isEnabled'],
             'isOurs'           => [\CWM\Library\Scripture\Helper\ScriptureContentPlugin::class, 'isOurs'],
+            // Proclaim: the system health check of outdated translations.
+            'outdated'         => [\CWM\Library\Scripture\Importer\TranslationUpdates::class, 'outdated'],
+            'needingUpdate'    => [\CWM\Library\Scripture\Importer\TranslationUpdates::class, 'needingUpdate'],
         ];
     }
 
