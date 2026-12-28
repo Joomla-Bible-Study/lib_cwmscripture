@@ -14,7 +14,7 @@
 --
 -- Real table removal lives in script.php::uninstall(), which only drops when
 -- the library is genuinely being removed and no consumer (com_proclaim,
--- plg_content_scripturelinks) still shares the tables.
+-- plg_content_cwmscripture) still shares the tables.
 --
 -- Do not reintroduce DROP TABLE statements here.
 --

@@ -85,7 +85,7 @@ class ScriptureRenderer
      * The passage's copyright line and, where its source asks for one, the
      * credit linking to that source, as one `.scripture-copyright` block.
      *
-     * Consumers that render passages themselves, such as ScriptureLinks, use
+     * Consumers that render passages themselves, such as the CWM Scripture content plugin, use
      * this so every rendering shows the same credit.
      *
      * @param   BiblePassageResult  $result  The passage

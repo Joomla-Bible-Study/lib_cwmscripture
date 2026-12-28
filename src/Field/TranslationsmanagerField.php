@@ -11,6 +11,7 @@
 
 namespace CWM\Library\Scripture\Field;
 
+use CWM\Library\Scripture\Helper\ScriptureContentPlugin;
 use CWM\Library\Scripture\Helper\ScriptureParamsHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\FormField;
@@ -506,7 +507,8 @@ class TranslationsmanagerField extends FormField
      * The scripture package's system plugin serves them once it has
      * {@see \CWM\Library\Scripture\Ajax\TranslationsManagerActions}; its
      * installer enables it, and turning off `{scripture}` tags doesn't touch
-     * it. Until a site has that version, the content plugin still serves them.
+     * it. Until a site has that version, the content plugin under its earlier
+     * element still serves them.
      *
      * @return  string  Endpoint URL, ending in `action=` for the JS to append to
      *
@@ -514,9 +516,9 @@ class TranslationsmanagerField extends FormField
      */
     private static function ajaxUrl(): string
     {
-        return self::systemPluginServes()
-            ? 'index.php?option=com_ajax&plugin=cwmscripture&group=system&format=json&action='
-            : 'index.php?option=com_ajax&plugin=scripturelinks&group=content&format=json&action=';
+        return self::legacyContentPluginServes()
+            ? 'index.php?option=com_ajax&plugin=' . ScriptureContentPlugin::LEGACY_ELEMENT . '&group=content&format=json&action='
+            : 'index.php?option=com_ajax&plugin=cwmscripture&group=system&format=json&action=';
     }
 
     /**
@@ -533,7 +535,22 @@ class TranslationsmanagerField extends FormField
      */
     private static function endpointIsServed(): bool
     {
-        return self::systemPluginServes() || PluginHelper::isEnabled('content', 'scripturelinks');
+        return self::systemPluginServes() || self::legacyContentPluginServes();
+    }
+
+    /**
+     * Whether the content plugin, under its earlier element, is what serves the
+     * endpoint: a site with that plugin and a system plugin too old to host
+     * the actions. The content plugin under its current element never hosts
+     * them.
+     *
+     * @return  bool
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function legacyContentPluginServes(): bool
+    {
+        return !self::systemPluginServes() && ScriptureContentPlugin::isLegacy() && ScriptureContentPlugin::isEnabled();
     }
 
     /**

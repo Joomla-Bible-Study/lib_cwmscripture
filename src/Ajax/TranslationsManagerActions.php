@@ -31,7 +31,7 @@ use Joomla\Registry\Registry;
  *
  * {@see \CWM\Library\Scripture\Field\TranslationsmanagerField} is the UI. A
  * library can't own a `com_ajax` endpoint, so a plugin hosts these: the
- * scripture package's system plugin, and the ScriptureLinks content plugin for
+ * scripture package's system plugin, and the CWM Scripture content plugin, under its earlier element, for
  * sites whose field still posts there. Keeping the actions here means turning
  * off `{scripture}` tags no longer turns off translation management, and every
  * host answers the same way.
@@ -192,7 +192,7 @@ final class TranslationsManagerActions
     }
 
     /**
-     * The scripture settings: the ScriptureLinks plugin's row in
+     * The scripture settings: the CWM Scripture content plugin's row in
      * `#__extensions`, read whether or not that plugin is enabled.
      *
      * @return  Registry

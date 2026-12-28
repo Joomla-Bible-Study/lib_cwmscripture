@@ -1,6 +1,6 @@
 --
 -- CWM Scripture Library - Install SQL
--- These tables are shared between ScriptureLinks and Proclaim.
+-- These tables are shared between the CWM Scripture plugins and Proclaim.
 -- Uses CREATE TABLE IF NOT EXISTS for safe coexistence with existing Proclaim installs.
 --
 
@@ -106,7 +106,7 @@ VALUES
 -- script (see ConsumerRegistry) so that uninstalling the library cannot pull it
 -- out from under them, and so the shared bible tables are never dropped while
 -- something still reads them. First-party extensions (com_proclaim,
--- plg_content_scripturelinks, plg_task_cwmscripture) are recognised without
+-- plg_content_cwmscripture, plg_task_cwmscripture) are recognised without
 -- registering; everyone else must register to be visible.
 --
 

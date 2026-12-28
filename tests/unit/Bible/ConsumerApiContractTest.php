@@ -100,6 +100,10 @@ class ConsumerApiContractTest extends TestCase
             'preferred'        => [\CWM\Library\Scripture\Bible\TranslationCatalog::class, 'preferred'],
             // ScriptureLinks: servesVersion().
             'rows'             => [\CWM\Library\Scripture\Bible\TranslationCatalog::class, 'rows'],
+            // Proclaim: the scripture health check and installer. CWM Scripture: its installer.
+            'element'          => [\CWM\Library\Scripture\Helper\ScriptureContentPlugin::class, 'element'],
+            'isEnabled'        => [\CWM\Library\Scripture\Helper\ScriptureContentPlugin::class, 'isEnabled'],
+            'isOurs'           => [\CWM\Library\Scripture\Helper\ScriptureContentPlugin::class, 'isOurs'],
         ];
     }
 

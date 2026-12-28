@@ -47,7 +47,7 @@
 
         Table removal now lives in script.php::uninstall(), which can tell a
         real uninstall from the installer's internal upgrade cycle and refuses
-        to drop tables that Proclaim / ScriptureLinks still share.
+        to drop tables that Proclaim / the CWM Scripture plugins still share.
     -->
     <update>
         <schemas>

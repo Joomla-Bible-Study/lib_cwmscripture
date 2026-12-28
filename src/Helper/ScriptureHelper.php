@@ -544,7 +544,7 @@ class ScriptureHelper
      * The book keys used to resolve only because com_proclaim's admin language
      * file happened to be loaded — by its site dispatcher, its system plugin or
      * its service provider, none of which this library can see or rely on. On a
-     * site running ScriptureLinks or Living Word without Proclaim there was
+     * site running the CWM Scripture plugin or CWM LivingWord without Proclaim there was
      * nothing to load them at all, and every book came out as a raw key (#39).
      *
      * Joomla's Language::load() is itself idempotent and tracks what it has
