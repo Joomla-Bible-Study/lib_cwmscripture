@@ -35,6 +35,26 @@
     overflow-y: auto;
 }
 
+/*
+ * Scripture popovers keep Bootstrap's own look. A page can carry CSS aimed at
+ * every Bootstrap popover (`.popover-header`, `.popover .popover-body`); these
+ * selectors outrank it, so it doesn't restyle scripture.
+ */
+.proclaim-scripture-popover.popover .popover-header {
+    background-color: var(--bs-popover-header-bg);
+    color: var(--bs-popover-header-color);
+    font-size: var(--bs-popover-header-font-size);
+    font-style: normal;
+    font-weight: 500;
+    border-bottom: var(--bs-popover-border-width) solid var(--bs-popover-border-color);
+}
+
+.proclaim-scripture-popover.popover .popover-body {
+    padding: var(--bs-popover-body-padding-y) var(--bs-popover-body-padding-x);
+    background-image: none;
+    color: var(--bs-popover-body-color);
+}
+
 .proclaim-tooltip-loading {
     text-align: center;
     padding: 0.5rem 1rem;
