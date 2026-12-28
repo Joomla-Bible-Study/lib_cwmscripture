@@ -3,7 +3,7 @@
 [![CI](https://github.com/Joomla-Bible-Study/lib_cwmscripture/actions/workflows/ci.yml/badge.svg)](https://github.com/Joomla-Bible-Study/lib_cwmscripture/actions/workflows/ci.yml)
 [![License: GPL v2](https://img.shields.io/badge/License-GPLv2-blue.svg)](LICENSE)
 
-A Joomla 5 library extension that provides Bible scripture retrieval, parsing, rendering, and translation management. It serves as the shared scripture engine for the [CWM Proclaim](https://www.christianwebministries.org) component and the `plg_content_scripturelinks` plugin.
+A Joomla 5 library extension that provides Bible scripture retrieval, parsing, rendering, and translation management. It serves as the shared scripture engine for the [CWM Proclaim](https://www.christianwebministries.org) component and the CWM Scripture content plugin (`plg_content_cwmscripture`).
 
 ## Requirements
 
@@ -93,7 +93,7 @@ composer build:package:verbose           # Create ZIP with file listing
 The resulting ZIP can be:
 1. Installed directly via Joomla Extension Manager
 2. Included in a `pkg_*.zip` package alongside other extensions (e.g. `pkg_cwmscripture`)
-3. Referenced by other build scripts (Proclaim, ScriptureLinks)
+3. Referenced by other build scripts (Proclaim, CWM Scripture)
 
 ### Release Workflow
 
@@ -216,7 +216,7 @@ Web assets are registered via `joomla.asset.json` under the `lib_cwmscripture` n
 
 ## Configuration
 
-Settings are stored in the `plg_content_scripturelinks` plugin params and accessed via `ScriptureParamsHelper`:
+Settings are stored in the `plg_content_cwmscripture` plugin params and accessed via `ScriptureParamsHelper`:
 
 | Setting | Default | Description |
 |---------|---------|-------------|
@@ -345,7 +345,7 @@ The scan runs only in the uninstall guard, never per request. Registering is sti
 | Remove `pkg_proclaim` / `pkg_cwmscripture`, you still registered | Package goes, **tables kept** for you |
 | Remove the package, nothing else registered | Package goes, tables dropped |
 
-Proclaim, `plg_content_scripturelinks` and `plg_task_cwmscripture` are recognised without registering.
+Proclaim, `plg_content_cwmscripture` and `plg_task_cwmscripture` are recognised without registering.
 
 ## Logging
 

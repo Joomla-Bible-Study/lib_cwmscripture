@@ -29,7 +29,7 @@
         // script's to assume — see TranslationsmanagerField::ajaxUrl(). The literal
         // is only a fallback for markup rendered before that attribute existed.
         const baseUrl = config.dataset.ajaxUrl
-            || 'index.php?option=com_ajax&plugin=scripturelinks&group=content&format=json&action=';
+            || 'index.php?option=com_ajax&plugin=cwmscripture&group=system&format=json&action=';
 
         // Escape HTML to prevent XSS when interpolating external data into innerHTML
         const esc = (str) => {

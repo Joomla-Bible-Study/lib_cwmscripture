@@ -221,7 +221,7 @@ return new class () implements InstallerScriptInterface {
      *      would otherwise destroy people's downloaded Bibles.
      *   2. No extension that shares these tables may still be installed. The
      *      three #__bsms_bible_* / #__bsms_scripture_cache tables are shared
-     *      with com_proclaim and plg_content_scripturelinks; removing the
+     *      with com_proclaim and the CWM Scripture content plugin; removing the
      *      library while either is present must leave their data alone.
      *
      * The conservative outcome is orphaned tables, which cost disk but nothing
@@ -335,22 +335,31 @@ return new class () implements InstallerScriptInterface {
         $db    = Factory::getContainer()->get(DatabaseInterface::class);
         $found = [];
 
+        // Entries marked cwm count only for a CWM build: other extensions use those elements too.
         $known = [
-            ['type' => 'component', 'element' => 'com_proclaim',   'label' => 'Proclaim (com_proclaim)'],
-            ['type' => 'plugin',    'element' => 'scripturelinks', 'label' => 'Scripture Links (plg_content_scripturelinks)'],
-            ['type' => 'plugin',    'element' => 'cwmscripture',   'label' => 'Scripture task plugin (plg_task_cwmscripture)'],
+            ['type' => 'component', 'element' => 'com_proclaim',        'label' => 'Proclaim (com_proclaim)'],
+            ['type' => 'component', 'element' => 'com_cwmreadingplans', 'label' => 'CWM Reading Plans (com_cwmreadingplans)'],
+            ['type' => 'component', 'element' => 'com_livingword',      'label' => 'CWM LivingWord (com_livingword)', 'cwm' => true],
+            ['type' => 'plugin',    'element' => 'cwmscripture',        'label' => 'CWM Scripture plugins (plg_content_cwmscripture, plg_task_cwmscripture)'],
+            ['type' => 'plugin',    'element' => 'scripturelinks',      'label' => 'CWM Scripture (plg_content_scripturelinks)', 'cwm' => true],
         ];
 
         foreach ($known as $consumer) {
             $query = $db->createQuery()
-                ->select('COUNT(*)')
+                ->select($db->quoteName('manifest_cache'))
                 ->from($db->quoteName('#__extensions'))
                 ->where($db->quoteName('type') . ' = ' . $db->quote($consumer['type']))
                 ->where($db->quoteName('element') . ' = ' . $db->quote($consumer['element']));
             $db->setQuery($query);
 
-            if ((int) $db->loadResult() > 0) {
-                $found[] = $consumer['label'];
+            foreach ($db->loadColumn() ?: [] as $manifestCache) {
+                $namespace = json_decode((string) $manifestCache, true)['namespace'] ?? '';
+
+                if (empty($consumer['cwm']) || (\is_string($namespace) && str_starts_with(ltrim($namespace, '\\'), 'CWM\\'))) {
+                    $found[] = $consumer['label'];
+
+                    break;
+                }
             }
         }
 

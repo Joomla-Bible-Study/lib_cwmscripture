@@ -61,7 +61,7 @@
     },
     "_languages_comment": "cwm-sync-languages keeps each protected term as written in every language: it masks the term before translation and rejects a translation that drops it. Machine translation had renamed ScriptureLinks and Proclaim in plugin titles and messages. Needs a cwm-build-tools with protectedTerms; older versions ignore the key.",
     "languages": {
-        "protectedTerms": ["Proclaim", "CWM", "ScriptureLinks", "Scripture Links"]
+        "protectedTerms": ["Proclaim", "CWM", "CWM Scripture"]
     },
     "ars": {
         "endpoint": "https://www.christianwebministries.org",
@@ -71,7 +71,7 @@
         "environments": ["45", "46", "48", "49", "50"],
         "tokenItem": "CWM ARS API Token",
         "tokenVault": "CWM",
-        "itemDescription": "CWM Scripture Library — shared Bible provider library used by the CWM Scripture Links plugin and Proclaim. Provides scripture lookup, caching, rendering, and translation management."
+        "itemDescription": "CWM Scripture Library — shared Bible provider library used by the CWM Scripture plugins and Proclaim. Provides scripture lookup, caching, rendering, and translation management."
     },
     "github": {
         "owner": "Joomla-Bible-Study",

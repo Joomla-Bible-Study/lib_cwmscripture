@@ -70,14 +70,18 @@ class ConsumerRegistry
      * Extensions recognised without registering.
      *
      * Kept here rather than in the install script so there is a single list.
+     * An entry marked `cwm` counts only when the installed extension's manifest
+     * names a CWM namespace: other, unrelated extensions use those elements too.
      *
      * @since  1.1.6
      */
     public const FIRST_PARTY = [
-        ['element' => 'com_proclaim',   'type' => 'component', 'folder' => '',        'name' => 'Proclaim (com_proclaim)'],
-        ['element' => 'com_livingword', 'type' => 'component', 'folder' => '',        'name' => 'Living Word (com_livingword)'],
-        ['element' => 'scripturelinks', 'type' => 'plugin',    'folder' => 'content', 'name' => 'Scripture Links (plg_content_scripturelinks)'],
-        ['element' => 'cwmscripture',   'type' => 'plugin',    'folder' => 'task',    'name' => 'Scripture task plugin (plg_task_cwmscripture)'],
+        ['element' => 'com_proclaim',        'type' => 'component', 'folder' => '',        'name' => 'Proclaim (com_proclaim)'],
+        ['element' => 'com_cwmreadingplans', 'type' => 'component', 'folder' => '',        'name' => 'CWM Reading Plans (com_cwmreadingplans)'],
+        ['element' => 'com_livingword',      'type' => 'component', 'folder' => '',        'name' => 'CWM LivingWord (com_livingword)', 'cwm' => true],
+        ['element' => 'cwmscripture',        'type' => 'plugin',    'folder' => 'content', 'name' => 'CWM Scripture (plg_content_cwmscripture)'],
+        ['element' => 'scripturelinks',      'type' => 'plugin',    'folder' => 'content', 'name' => 'CWM Scripture (plg_content_scripturelinks)', 'cwm' => true],
+        ['element' => 'cwmscripture',        'type' => 'plugin',    'folder' => 'task',    'name' => 'Scripture task plugin (plg_task_cwmscripture)'],
     ];
 
     /**
@@ -324,7 +328,7 @@ class ConsumerRegistry
     private static function isInstalled(DatabaseInterface $db, array $consumer): bool
     {
         $query = $db->createQuery()
-            ->select('COUNT(*)')
+            ->select($db->quoteName('manifest_cache'))
             ->from($db->quoteName('#__extensions'))
             ->where($db->quoteName('type') . ' = ' . $db->quote($consumer['type']))
             ->where($db->quoteName('element') . ' = ' . $db->quote($consumer['element']));
@@ -335,7 +339,34 @@ class ConsumerRegistry
 
         $db->setQuery($query);
 
-        return (int) $db->loadResult() > 0;
+        foreach ($db->loadColumn() ?: [] as $manifestCache) {
+            if (empty($consumer['cwm']) || self::isCwmBuild((string) $manifestCache)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether an extension's manifest cache names a CWM namespace.
+     *
+     * Kept here, not shared, because install scripts load this class by hand
+     * before the library's namespace can autoload.
+     *
+     * @param   string  $manifestCache  The `manifest_cache` JSON from `#__extensions`
+     *
+     * @return  bool
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function isCwmBuild(string $manifestCache): bool
+    {
+        $cache = json_decode($manifestCache, true);
+
+        return \is_array($cache)
+            && \is_string($cache['namespace'] ?? null)
+            && str_starts_with(ltrim($cache['namespace'], '\\'), 'CWM\\');
     }
 
     /**

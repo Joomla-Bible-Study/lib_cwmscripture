@@ -22,7 +22,7 @@ use Joomla\Registry\Registry;
 /**
  * Helper to read and write scripture plugin params from #__extensions.
  *
- * Centralises access to `plg_content_scripturelinks` configuration so that
+ * Centralises access to the CWM Scripture content plugin's configuration so that
  * both the plugin itself and any host component (e.g. Proclaim) can share
  * the same settings without coupling.
  *
@@ -72,25 +72,11 @@ class ScriptureParamsHelper
             return self::$cache;
         }
 
-        try {
-            $db    = Factory::getContainer()->get(DatabaseInterface::class);
-            $query = $db->createQuery()
-                ->select($db->quoteName('params'))
-                ->from($db->quoteName('#__extensions'))
-                ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))
-                ->where($db->quoteName('folder') . ' = ' . $db->quote('content'))
-                ->where($db->quoteName('element') . ' = ' . $db->quote('scripturelinks'));
-            $db->setQuery($query);
-            $json = $db->loadResult();
+        $json = ScriptureContentPlugin::row()['params'] ?? null;
 
-            if ($json) {
-                self::$cache = new Registry($json);
-            } else {
-                self::$cache = new Registry(self::DEFAULTS);
-            }
-        } catch (\Exception $e) {
-            self::$cache = new Registry(self::DEFAULTS);
-        }
+        self::$cache = \is_string($json) && $json !== ''
+            ? new Registry($json)
+            : new Registry(self::DEFAULTS);
 
         return self::$cache;
     }
@@ -108,15 +94,22 @@ class ScriptureParamsHelper
      */
     public static function save(Registry $params): void
     {
+        $element = ScriptureContentPlugin::element();
+
+        if ($element === null) {
+            throw new \RuntimeException('The CWM Scripture content plugin is not installed.');
+        }
+
         $db    = Factory::getContainer()->get(DatabaseInterface::class);
         $query = $db->createQuery()
             ->update($db->quoteName('#__extensions'))
             ->set($db->quoteName('params') . ' = ' . $db->quote($params->toString()))
             ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))
-            ->where($db->quoteName('folder') . ' = ' . $db->quote('content'))
-            ->where($db->quoteName('element') . ' = ' . $db->quote('scripturelinks'));
+            ->where($db->quoteName('folder') . ' = ' . $db->quote(ScriptureContentPlugin::FOLDER))
+            ->where($db->quoteName('element') . ' = ' . $db->quote($element));
         $db->setQuery($query);
         $db->execute();
+        ScriptureContentPlugin::reset();
 
         // Sync gdpr_mode to Proclaim's component params if installed.
         // Proclaim keeps its own copy for analytics/privacy beyond scripture.
@@ -163,5 +156,6 @@ class ScriptureParamsHelper
     public static function reset(): void
     {
         self::$cache = null;
+        ScriptureContentPlugin::reset();
     }
 }

@@ -4,12 +4,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is **lib_cwmscripture**, a Joomla 5 library extension (`type="library"`) that provides Bible scripture retrieval, parsing, rendering, and translation management. It is the shared scripture engine used by the CWM Proclaim component and the `plg_content_scripturelinks` plugin.
+This is **lib_cwmscripture**, a Joomla 5 library extension (`type="library"`) that provides Bible scripture retrieval, parsing, rendering, and translation management. It is the shared scripture engine used by the CWM Proclaim component and the CWM Scripture content plugin (`plg_content_cwmscripture`).
 
 - **Namespace**: `CWM\Library\Scripture` (PSR-4 rooted at `src/`)
 - **Manifest**: `cwmscripture.xml` (Joomla extension manifest)
 - **PHP requirement**: 8.3+ until Proclaim 11 is released, then 8.4, as the CWM extensions move together (uses named arguments, `match`, promoted constructor properties, typed `const array`). Matches Proclaim's `"php": "^8.3.0"` requirement: Proclaim bundles this library, so the two floors move together. Development and CI run on PHP 8.5, and a second CI job runs the tests on 8.3. So don't use anything newer than 8.3: no 8.4 property hooks, asymmetric visibility, `new Foo()->bar()` without parentheses or `array_find()` / `array_any()`, and no 8.5 pipe operator (`|>`), `clone()` with properties or `array_first()` / `array_last()`.
-- **Joomla requirement**: 5.0+ (`$minimumJoomla` in `script.php`). Keep it at or below the floor of every package that bundles the library: Proclaim (5.4.0) and Living Word (5.0.0). ScriptureLinks declares none of its own, so this check is its floor too.
+- **Joomla requirement**: 5.0+ (`$minimumJoomla` in `script.php`). Keep it at or below the floor of every package that bundles the library: Proclaim (5.4.0) and Living Word (5.0.0). The CWM Scripture package declares none of its own, so this check is its floor too.
 - **License**: GPL-2.0-or-later
 
 ## Architecture
@@ -40,7 +40,7 @@ Two numbering schemes coexist:
 
 - **`ScriptureHelper`** — parses human-readable references (e.g. "Luke 7:36-38") into `ScriptureReference` objects, formats references back to strings, resolves book names/abbreviations via `ABBREVIATIONS` map + Joomla language translations
 - **`ScriptureReference`** — value object for a single reference (booknumber, chapter/verse range, version)
-- **`ScriptureParamsHelper`** — reads/writes `plg_content_scripturelinks` params from `#__extensions`; syncs `gdpr_mode` to Proclaim's `#__bsms_admin` table
+- **`ScriptureParamsHelper`** — reads/writes the CWM Scripture content plugin's params (`plg_content_cwmscripture`, or our earlier `plg_content_scripturelinks` build; see `ScriptureContentPlugin`) from `#__extensions`; syncs `gdpr_mode` to Proclaim's `#__bsms_admin` table
 
 ### Renderer (`src/Renderer/`)
 
@@ -71,7 +71,7 @@ SQL files in `sql/`: `install.mysql.utf8.sql`, `uninstall.mysql.utf8.sql`, `upda
 
 ## Key Integration Points
 
-- Settings are stored in `plg_content_scripturelinks` plugin params (accessed via `ScriptureParamsHelper`)
+- Settings are stored in the `plg_content_cwmscripture` plugin params (accessed via `ScriptureParamsHelper`)
 - `TranslationsmanagerField::renderScriptureTab()` can be embedded in any Joomla admin view (used by both the plugin settings page and Proclaim's Admin Center)
 - All PHP files are guarded with `\defined('_JEXEC') or die;`
 - Logging uses Joomla's `Log` class with category `cwmscripture.bible` → file `cwmscripture.bible.php`
@@ -91,7 +91,7 @@ Consequences to keep in mind:
 
 - Table removal belongs in `script.php::uninstall()`, which can check
   `$adapter->getParent()->isPackageUninstall()` (true during the upgrade cycle)
-  and refuse to drop tables that `com_proclaim` / `plg_content_scripturelinks`
+  and refuse to drop tables that `com_proclaim` / `plg_content_cwmscripture`
   still share.
 - `sql/uninstall.mysql.utf8.sql` is kept as a statement-free no-op: sites still
   carrying an older manifest reference it by path, and `parseSQLFiles()` resolves

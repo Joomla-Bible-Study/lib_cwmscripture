@@ -157,7 +157,7 @@ abstract class AbstractBibleProvider implements BibleProviderInterface
      * Call once before any Log::add() calls. Safe to call multiple times.
      *
      * ⚠️ Removed by accident in 1.1.13, restored in 1.1.15. It is public API —
-     * Proclaim calls it from two site helpers and the ScriptureLinks content
+     * Proclaim calls it from two site helpers and the CWM Scripture content
      * plugin calls it twice — so its removal fataled any front-end page that
      * rendered scripture (Proclaim#1789 investigation). It also silently
      * stopped this class's own logging: the Log::add() calls below still name

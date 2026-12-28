@@ -12,6 +12,7 @@
 namespace CWM\Library\Scripture\Tests\Field;
 
 use CWM\Library\Scripture\Field\TranslationsmanagerField;
+use CWM\Library\Scripture\Helper\ScriptureContentPlugin;
 use Joomla\CMS\Plugin\PluginHelper;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
@@ -34,6 +35,7 @@ final class TranslationsEndpointChoiceTest extends TestCase
     #[TestDox('With a system plugin that predates the actions, the content plugin serves them and the warning names it')]
     public function testAnOlderSystemPluginLeavesTheContentPluginServing(): void
     {
+        self::installContentPlugin('scripturelinks', 'CWM\\Plugin\\Content\\ScriptureLinks');
         PluginHelper::$enabled = ['system/cwmscripture', 'content/scripturelinks'];
         self::assertSame(self::CONTENT_URL, self::call('ajaxUrl'));
         self::assertTrue(self::call('endpointIsServed'));
@@ -49,6 +51,7 @@ final class TranslationsEndpointChoiceTest extends TestCase
     public function testASystemPluginThatHostsTheActionsServesThem(): void
     {
         require_once \dirname(__DIR__, 2) . '/fixtures/SystemPluginHostingActions.php';
+        self::installContentPlugin('scripturelinks', 'CWM\\Plugin\\Content\\ScriptureLinks');
 
         PluginHelper::$enabled = ['system/cwmscripture'];
         self::assertSame(self::SYSTEM_URL, self::call('ajaxUrl'), 'The content plugin is off, and the panel still works');
@@ -66,6 +69,46 @@ final class TranslationsEndpointChoiceTest extends TestCase
         self::assertSame('LIB_CWMSCRIPTURE_TRANSLATIONS_ENDPOINT_UNAVAILABLE_SYSTEM', self::call('unavailableMessage'));
     }
 
+    /**
+     * The content plugin under its current element never hosts the actions,
+     * so the panel posts to the system plugin.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    #[TestDox('The content plugin under its current element leaves the actions to the system plugin')]
+    public function testTheRenamedContentPluginNeverServes(): void
+    {
+        self::installContentPlugin('cwmscripture', 'CWM\\Plugin\\Content\\Cwmscripture');
+
+        PluginHelper::$enabled = ['system/cwmscripture', 'content/cwmscripture'];
+        self::assertSame(self::SYSTEM_URL, self::call('ajaxUrl'));
+        self::assertFalse(self::call('endpointIsServed'), 'A system plugin without the actions serves nothing');
+    }
+
+    /**
+     * Another extension's plugin under the earlier element is not ours, so the
+     * panel never posts to it.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    #[TestDox('Another extension under the earlier element is never posted to')]
+    public function testAnotherExtensionsPluginIsNeverPostedTo(): void
+    {
+        self::installContentPlugin('scripturelinks', 'Joomla\\Plugin\\Content\\ScriptureLinks');
+
+        PluginHelper::$enabled = ['content/scripturelinks'];
+        self::assertSame(self::SYSTEM_URL, self::call('ajaxUrl'));
+        self::assertFalse(self::call('endpointIsServed'));
+    }
+
     #[TestDox('Both warnings are in the en-GB language file')]
     public function testBothWarningsAreTranslated(): void
     {
@@ -73,6 +116,28 @@ final class TranslationsEndpointChoiceTest extends TestCase
 
         self::assertStringContainsString("\nLIB_CWMSCRIPTURE_TRANSLATIONS_ENDPOINT_UNAVAILABLE=", $ini);
         self::assertStringContainsString("\nLIB_CWMSCRIPTURE_TRANSLATIONS_ENDPOINT_UNAVAILABLE_SYSTEM=", $ini);
+    }
+
+    /**
+     * Stand in for the content plugin's `#__extensions` row.
+     *
+     * @param   string  $element    The plugin's element
+     * @param   string  $namespace  The namespace its manifest declares
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function installContentPlugin(string $element, string $namespace): void
+    {
+        $row = ScriptureContentPlugin::choose([[
+            'element'        => $element,
+            'enabled'        => 1,
+            'params'         => '{}',
+            'manifest_cache' => json_encode(['namespace' => $namespace]),
+        ]]);
+
+        (new \ReflectionProperty(ScriptureContentPlugin::class, 'row'))->setValue(null, $row ?? false);
     }
 
     /**

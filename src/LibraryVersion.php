@@ -21,7 +21,7 @@ use Joomla\Database\DatabaseInterface;
 /**
  * Library version information and installation checks.
  *
- * Consumers (Proclaim, plg_content_scripturelinks, etc.) can call these
+ * Consumers (Proclaim, plg_content_cwmscripture, etc.) can call these
  * static methods during their install/update scripts to determine whether
  * lib_cwmscripture needs to be installed or upgraded.
  *
