@@ -546,7 +546,7 @@ class TranslationsmanagerField extends FormField
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     private static function legacyContentPluginServes(): bool
     {

@@ -32,7 +32,7 @@ use Joomla\Registry\Registry;
  * Lists of translations and passage lookups both go through this class, so the
  * rule is applied the same way everywhere.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  1.1.35
  */
 final class TranslationCatalog
 {
@@ -46,7 +46,7 @@ final class TranslationCatalog
      * ("A Psalm of David") that GetBible's leave out; the verses match.
      *
      * @var  array<int, list<string>>
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.35
      */
     public const array EQUIVALENTS = [
         // King James Version; API.Bible de4e12af7f28f599-01, which adds the Apocrypha.
@@ -65,7 +65,7 @@ final class TranslationCatalog
      * A copy downloaded to the site ranks above all of them.
      *
      * @var  array<string, int>
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.35
      */
     private const array SOURCE_RANK = [
         'getbible'   => 1,
@@ -77,7 +77,7 @@ final class TranslationCatalog
      * The catalog rows, loaded once per request.
      *
      * @var  list<object>|null
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.35
      */
     private static ?array $rows = null;
 
@@ -90,7 +90,7 @@ final class TranslationCatalog
      *
      * @return  list<string>  Source names, as stored in the catalog's source column
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.35
      */
     public static function servableSources(Registry $params): array
     {
@@ -124,7 +124,7 @@ final class TranslationCatalog
      *
      * @return  int|null
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.35
      */
     public static function rank(object $row, array $sources): ?int
     {
@@ -148,7 +148,7 @@ final class TranslationCatalog
      *
      * @return  list<string>  The group, lower case, or just the abbreviation
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.35
      */
     public static function equivalentsOf(string $abbreviation): array
     {
@@ -176,7 +176,7 @@ final class TranslationCatalog
      *
      * @return  list<object>  The rows kept, in their original order
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.35
      */
     public static function filter(array $rows, array $sources, bool $servableOnly = true): array
     {
@@ -233,7 +233,7 @@ final class TranslationCatalog
      *
      * @return  list<string>
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.35
      */
     public static function candidates(string $version, array $rows, array $sources): array
     {
@@ -277,7 +277,7 @@ final class TranslationCatalog
      *
      * @return  string
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.35
      */
     public static function preferred(string $version, Registry $params): string
     {
@@ -292,7 +292,7 @@ final class TranslationCatalog
      *
      * @return  list<object>  Rows with abbreviation, name, language, installed and source, by language then name
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.35
      */
     public static function offered(Registry $params, bool $servableOnly = true): array
     {
@@ -304,7 +304,7 @@ final class TranslationCatalog
      *
      * @return  list<object>  Rows with abbreviation, name, language, installed and source, by language then name
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.35
      */
     public static function rows(): array
     {
@@ -335,7 +335,7 @@ final class TranslationCatalog
      *
      * @return  void
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.35
      */
     public static function reset(): void
     {
@@ -349,7 +349,7 @@ final class TranslationCatalog
      *
      * @return  string
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.35
      */
     private static function groupKey(string $abbreviation): string
     {
@@ -364,7 +364,7 @@ final class TranslationCatalog
      *
      * @return  int
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.35
      */
     private static function positionInGroup(string $abbreviation): int
     {
