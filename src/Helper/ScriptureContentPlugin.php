@@ -30,7 +30,7 @@ use Joomla\Database\ParameterType;
  * a CWM namespace, so this library never reads another extension's settings,
  * calls its endpoints or enables it.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  1.1.35
  */
 final class ScriptureContentPlugin
 {
@@ -38,7 +38,7 @@ final class ScriptureContentPlugin
      * The plugin group.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.35
      */
     public const FOLDER = 'content';
 
@@ -46,7 +46,7 @@ final class ScriptureContentPlugin
      * The plugin's element.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.35
      */
     public const ELEMENT = 'cwmscripture';
 
@@ -54,7 +54,7 @@ final class ScriptureContentPlugin
      * The element earlier releases installed the plugin under.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.35
      */
     public const LEGACY_ELEMENT = 'scripturelinks';
 
@@ -62,7 +62,7 @@ final class ScriptureContentPlugin
      * The namespace prefix every CWM extension's manifest declares.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.35
      */
     public const NAMESPACE_PREFIX = 'CWM\\';
 
@@ -70,7 +70,7 @@ final class ScriptureContentPlugin
      * The plugin's `#__extensions` row, once read; false when none is ours.
      *
      * @var    array<string, mixed>|false|null
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.35
      */
     private static array|false|null $row = null;
 
@@ -79,7 +79,7 @@ final class ScriptureContentPlugin
      *
      * @return  string|null  ELEMENT, LEGACY_ELEMENT, or null when it isn't installed
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     public static function element(): ?string
     {
@@ -93,7 +93,7 @@ final class ScriptureContentPlugin
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     public static function isLegacy(): bool
     {
@@ -105,7 +105,7 @@ final class ScriptureContentPlugin
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     public static function isEnabled(): bool
     {
@@ -120,7 +120,7 @@ final class ScriptureContentPlugin
      *
      * @return  array<string, mixed>|null  The row, or null when it isn't installed or can't be read
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     public static function row(): ?array
     {
@@ -154,7 +154,7 @@ final class ScriptureContentPlugin
      *
      * @return  array<string, mixed>|null  The row, or null when neither is ours
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     public static function choose(array $rows): ?array
     {
@@ -180,7 +180,7 @@ final class ScriptureContentPlugin
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     public static function isOurs(string $manifestCache): bool
     {
@@ -198,7 +198,7 @@ final class ScriptureContentPlugin
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     public static function reset(): void
     {

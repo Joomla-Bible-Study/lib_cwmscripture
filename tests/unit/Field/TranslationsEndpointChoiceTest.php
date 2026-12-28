@@ -75,7 +75,7 @@ final class TranslationsEndpointChoiceTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
@@ -95,7 +95,7 @@ final class TranslationsEndpointChoiceTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
@@ -126,7 +126,7 @@ final class TranslationsEndpointChoiceTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     private static function installContentPlugin(string $element, string $namespace): void
     {

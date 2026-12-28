@@ -23,7 +23,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for BibleProviderFactory::lookupThrough() with fake providers.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  1.1.35
  */
 class PassageLookupTest extends TestCase
 {
@@ -35,7 +35,7 @@ class PassageLookupTest extends TestCase
      *
      * @return  BibleProviderInterface
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     private static function provider(string $name, array $texts): BibleProviderInterface
     {
@@ -46,7 +46,7 @@ class PassageLookupTest extends TestCase
              * @param   string                 $name   Provider name
              * @param   array<string, string>  $texts  Version => text
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.35
              */
             public function __construct(private string $name, private array $texts)
             {
@@ -60,7 +60,7 @@ class PassageLookupTest extends TestCase
              *
              * @return  BiblePassageResult
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.35
              */
             public function getPassage(string $reference, string $translation): BiblePassageResult
             {
@@ -72,7 +72,7 @@ class PassageLookupTest extends TestCase
              *
              * @return  array
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.35
              */
             public function getAvailableTranslations(): array
             {
@@ -84,7 +84,7 @@ class PassageLookupTest extends TestCase
              *
              * @return  bool
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.35
              */
             public function returnsText(): bool
             {
@@ -96,7 +96,7 @@ class PassageLookupTest extends TestCase
              *
              * @return  bool
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.35
              */
             public function isOfflineCapable(): bool
             {
@@ -108,7 +108,7 @@ class PassageLookupTest extends TestCase
              *
              * @return  string
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.35
              */
             public function getName(): string
             {
@@ -123,7 +123,7 @@ class PassageLookupTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     public function testAliasIsServedByTheLocalCopy(): void
     {
@@ -153,7 +153,7 @@ class PassageLookupTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     public function testNextCopyServesWhatThePreferredOneLacks(): void
     {
@@ -181,7 +181,7 @@ class PassageLookupTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     public function testDefaultVersionIsAFallback(): void
     {
@@ -208,7 +208,7 @@ class PassageLookupTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     public function testNoTextWithoutFallbacks(): void
     {
@@ -235,7 +235,7 @@ class PassageLookupTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     public function testThrowingProviderIsSkipped(): void
     {

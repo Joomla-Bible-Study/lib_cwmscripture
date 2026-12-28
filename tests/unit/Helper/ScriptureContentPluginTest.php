@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
  * The plugin's current element wins, and the earlier element counts only for
  * a CWM build.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  1.1.35
  */
 final class ScriptureContentPluginTest extends TestCase
 {
@@ -30,7 +30,7 @@ final class ScriptureContentPluginTest extends TestCase
      *
      * @return  array<string, mixed>
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     private static function row(string $element, string $namespace): array
     {
@@ -42,7 +42,7 @@ final class ScriptureContentPluginTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     #[TestDox('the current element wins over the earlier one')]
     public function testCurrentElementWins(): void
@@ -60,7 +60,7 @@ final class ScriptureContentPluginTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     #[TestDox('our build under the earlier element is found')]
     public function testOurEarlierBuildIsFound(): void
@@ -75,7 +75,7 @@ final class ScriptureContentPluginTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     #[TestDox('another extension under the earlier element is ignored')]
     public function testAnotherExtensionIsIgnored(): void
@@ -90,7 +90,7 @@ final class ScriptureContentPluginTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     #[TestDox('only a CWM namespace is ours')]
     public function testIsOurs(): void

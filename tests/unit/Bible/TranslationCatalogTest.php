@@ -23,7 +23,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for TranslationCatalog's pure functions, with synthetic catalog rows.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  1.1.35
  */
 class TranslationCatalogTest extends TestCase
 {
@@ -36,7 +36,7 @@ class TranslationCatalogTest extends TestCase
      *
      * @return  object
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     private static function row(string $abbreviation, string $source, int $installed = 0): object
     {
@@ -50,7 +50,7 @@ class TranslationCatalogTest extends TestCase
      *
      * @return  list<string>
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     private static function abbreviations(array $rows): array
     {
@@ -62,7 +62,7 @@ class TranslationCatalogTest extends TestCase
      *
      * @return  list<object>
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     private static function catalog(): array
     {
@@ -85,7 +85,7 @@ class TranslationCatalogTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     public function testEachTextIsListedOnce(): void
     {
@@ -100,7 +100,7 @@ class TranslationCatalogTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     public function testApiBibleCopyStaysWhenNothingBetterCanServe(): void
     {
@@ -117,7 +117,7 @@ class TranslationCatalogTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     public function testUnservableRowsStayWithoutServableOnly(): void
     {
@@ -134,7 +134,7 @@ class TranslationCatalogTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     public function testDownloadedCopyComesFirst(): void
     {
@@ -150,7 +150,7 @@ class TranslationCatalogTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     public function testSavedAliasIsServedByThePreferredCopy(): void
     {
@@ -164,7 +164,7 @@ class TranslationCatalogTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     public function testRequestedVersionIsAlwaysTried(): void
     {
@@ -178,7 +178,7 @@ class TranslationCatalogTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     public function testServableSourcesFollowTheSettings(): void
     {
@@ -200,7 +200,7 @@ class TranslationCatalogTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     public function testEquivalenceGroupsAreWellFormed(): void
     {

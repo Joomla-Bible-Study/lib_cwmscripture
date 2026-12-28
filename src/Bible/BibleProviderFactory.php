@@ -208,7 +208,7 @@ class BibleProviderFactory
      *
      * @return  PassageLookup
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     public static function lookup(
         string $reference,
@@ -258,7 +258,7 @@ class BibleProviderFactory
      *
      * @return  PassageLookup
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     public static function lookupThrough(
         string $reference,
@@ -349,7 +349,7 @@ class BibleProviderFactory
      *
      * @return  BiblePassageResult
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     private static function fetchFrom(
         BibleProviderInterface $provider,

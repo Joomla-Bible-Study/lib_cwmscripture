@@ -18,7 +18,7 @@ namespace CWM\Library\Scripture\Bible;
 /**
  * The answer to a passage lookup: the passage, and which copy served it.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  1.1.35
  */
 final class PassageLookup
 {
@@ -32,7 +32,7 @@ final class PassageLookup
      * @param   bool                $transient  Whether the last failure may succeed on a retry
      * @param   bool                $fallback   Whether a different translation was served, not a copy of the same text
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     public function __construct(
         public readonly BiblePassageResult $result,
@@ -49,7 +49,7 @@ final class PassageLookup
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.35
      */
     public function hasText(): bool
     {
