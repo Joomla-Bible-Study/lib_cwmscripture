@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * A copy's status comes from its stored checksum and GetBible's latest one.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  1.1.36
  */
 final class TranslationUpdatesTest extends TestCase
 {
@@ -30,7 +30,7 @@ final class TranslationUpdatesTest extends TestCase
      *
      * @return  object
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.36
      */
     private static function row(?string $sha, ?string $latest): object
     {
@@ -42,7 +42,7 @@ final class TranslationUpdatesTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.36
      */
     #[TestDox('a copy is current when the checksums match and outdated when they differ')]
     public function testCurrentAndOutdated(): void
@@ -61,7 +61,7 @@ final class TranslationUpdatesTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.36
      */
     #[TestDox('a copy without a checksum is unknown, and one never compared has no status')]
     public function testUnknownAndUncompared(): void
@@ -76,7 +76,7 @@ final class TranslationUpdatesTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.36
      */
     #[TestDox('only installed GetBible copies have a status')]
     public function testOnlyDownloadedGetBibleCopies(): void
@@ -90,7 +90,7 @@ final class TranslationUpdatesTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.36
      */
     #[TestDox('checksums are kept only as 40 to 64 hex digits')]
     public function testNormaliseSha(): void

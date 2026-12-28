@@ -471,7 +471,7 @@ return new class () implements InstallerScriptInterface {
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.36
      */
     private function ensureColumns(): void
     {
