@@ -78,7 +78,6 @@ class ConsumerRegistry
     public const FIRST_PARTY = [
         ['element' => 'com_proclaim',        'type' => 'component', 'folder' => '',        'name' => 'Proclaim (com_proclaim)'],
         ['element' => 'com_cwmreadingplans', 'type' => 'component', 'folder' => '',        'name' => 'CWM Reading Plans (com_cwmreadingplans)'],
-        ['element' => 'com_livingword',      'type' => 'component', 'folder' => '',        'name' => 'CWM LivingWord (com_livingword)', 'cwm' => true],
         ['element' => 'cwmscripture',        'type' => 'plugin',    'folder' => 'content', 'name' => 'CWM Scripture (plg_content_cwmscripture)'],
         ['element' => 'scripturelinks',      'type' => 'plugin',    'folder' => 'content', 'name' => 'CWM Scripture (plg_content_scripturelinks)', 'cwm' => true],
         ['element' => 'cwmscripture',        'type' => 'plugin',    'folder' => 'task',    'name' => 'Scripture task plugin (plg_task_cwmscripture)'],
