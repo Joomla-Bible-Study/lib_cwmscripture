@@ -20,6 +20,19 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 1.1.37                                                   -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>lib_cwmscripture</element>
+        <type>library</type>
+        <version>1.1.37</version>
+        <date>2026-12-28</date>
+        <change>
+            <item>The library recognises the reading plan component by its current name, CWM Reading Plans (com_cwmreadingplans).</item>
+        </change>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 1.1.36                                                   -->
     <!-- ============================================================ -->
     <changelog>
