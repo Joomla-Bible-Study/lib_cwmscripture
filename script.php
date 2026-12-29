@@ -342,7 +342,6 @@ return new class () implements InstallerScriptInterface {
         $known = [
             ['type' => 'component', 'element' => 'com_proclaim',        'label' => 'Proclaim (com_proclaim)'],
             ['type' => 'component', 'element' => 'com_cwmreadingplans', 'label' => 'CWM Reading Plans (com_cwmreadingplans)'],
-            ['type' => 'component', 'element' => 'com_livingword',      'label' => 'CWM LivingWord (com_livingword)', 'cwm' => true],
             ['type' => 'plugin',    'element' => 'cwmscripture',        'label' => 'CWM Scripture plugins (plg_content_cwmscripture, plg_task_cwmscripture)'],
             ['type' => 'plugin',    'element' => 'scripturelinks',      'label' => 'CWM Scripture (plg_content_scripturelinks)', 'cwm' => true],
         ];

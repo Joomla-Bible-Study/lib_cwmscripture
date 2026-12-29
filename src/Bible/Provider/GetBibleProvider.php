@@ -61,8 +61,8 @@ class GetBibleProvider extends AbstractBibleProvider
      * Most chapters one passage may fetch.
      *
      * Each chapter is its own synchronous request, made while a page renders,
-     * with httpGet()'s retry and backoff behind it. The longest reading in CWM
-     * LivingWord's plans spans 24 chapters. A longer span is refused and logged,
+     * with httpGet()'s retry and backoff behind it. The longest reading in any
+     * CWM Reading Plans plan spans 24 chapters. A longer span is refused and logged,
      * so it can't stall the page.
      *
      * @var  int

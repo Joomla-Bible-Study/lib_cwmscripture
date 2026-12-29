@@ -56,9 +56,9 @@ class ConsumerApiContractTest extends TestCase
             'getBookName'        => ['getBookName'],
             'bookNames'          => ['bookNames'],
             // Proclaim: Cwmshowscripture::fetchPassage(), behind method_exists().
-            // CWM LivingWord: CwmscriptureHelper, for structured plan readings.
+            // CWM Reading Plans: CwmscriptureHelper, for structured plan readings.
             'getPassageFor'      => ['getPassageFor'],
-            // CWM LivingWord: CwmscriptureHelper, book codes for BibleBrain audio.
+            // CWM Reading Plans: CwmscriptureHelper, book codes for BibleBrain audio.
             'resolveBookCode'    => ['resolveBookCode'],
         ];
     }
