@@ -28,6 +28,10 @@ use Joomla\Registry\Registry;
  * and stores what it found; status(), outdated() and needingUpdate() read
  * only what is stored, so they make no request.
  *
+ * GDPR mode and the GetBible provider switch don't apply here. They govern
+ * live passage lookups; keeping a downloaded copy current is the server
+ * fetching public text, which sends no visitor data.
+ *
  * @since  1.1.36
  */
 final class TranslationUpdates
@@ -74,8 +78,7 @@ final class TranslationUpdates
     public const RECENT = 'recent';
 
     /**
-     * check() made no request: GDPR mode is on, GetBible is off, or the
-     * table lacks the tracking columns.
+     * check() made no request: the table lacks the tracking columns.
      *
      * @var    string
      * @since  1.1.36
@@ -117,7 +120,7 @@ final class TranslationUpdates
     /**
      * Compare the downloaded copies with GetBible's checksums, at most once a day.
      *
-     * @param   Registry  $params  The scripture settings
+     * @param   Registry  $params  The scripture settings; none of them change the result
      * @param   bool      $force   Compare even when the last comparison is recent
      *
      * @return  string  One of CHECKED, RECENT, SKIPPED or FAILED
@@ -128,11 +131,7 @@ final class TranslationUpdates
     {
         $db = Factory::getContainer()->get(DatabaseInterface::class);
 
-        if (
-            (int) $params->get('gdpr_mode', 0) === 1
-            || (int) $params->get('provider_getbible', 1) !== 1
-            || !BibleImporter::hasUpdateColumns($db)
-        ) {
+        if (!BibleImporter::hasUpdateColumns($db)) {
             return self::SKIPPED;
         }
 

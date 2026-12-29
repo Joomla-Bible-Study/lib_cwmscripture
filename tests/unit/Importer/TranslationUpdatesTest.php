@@ -101,4 +101,24 @@ final class TranslationUpdatesTest extends TestCase
         $this->assertNull(BibleImporter::normaliseSha(null));
         $this->assertNull(BibleImporter::normaliseSha(12345));
     }
+
+    /**
+     * The update check reads none of the provider settings: GDPR mode and the
+     * GetBible switch govern live lookups, not keeping downloaded copies current.
+     *
+     * @return  void
+     *
+     * @since   1.1.38
+     */
+    #[TestDox('the update check ignores GDPR mode and the GetBible switch')]
+    public function testCheckIgnoresProviderSettings(): void
+    {
+        $method = new \ReflectionMethod(TranslationUpdates::class, 'check');
+        $lines  = file((string) $method->getFileName());
+        $body   = implode('', \array_slice($lines, $method->getStartLine(), $method->getEndLine() - $method->getStartLine()));
+
+        $this->assertStringNotContainsString('gdpr_mode', $body);
+        $this->assertStringNotContainsString('provider_getbible', $body);
+        $this->assertStringContainsString('hasUpdateColumns', $body);
+    }
 }
