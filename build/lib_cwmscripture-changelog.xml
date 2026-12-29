@@ -20,6 +20,19 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 1.1.38                                                   -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>lib_cwmscripture</element>
+        <type>library</type>
+        <version>1.1.38</version>
+        <date>2026-12-29</date>
+        <fix>
+            <item>The check for changed downloaded translations runs with GDPR mode on or GetBible turned off. Those settings apply to live passage lookups; updating a downloaded copy sends no visitor data.</item>
+        </fix>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 1.1.37                                                   -->
     <!-- ============================================================ -->
     <changelog>
