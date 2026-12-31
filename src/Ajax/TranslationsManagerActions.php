@@ -13,6 +13,7 @@ namespace CWM\Library\Scripture\Ajax;
 
 use CWM\Library\Scripture\Bible\AbstractBibleProvider;
 use CWM\Library\Scripture\Bible\TranslationCatalog;
+use CWM\Library\Scripture\Helper\SafeText;
 use CWM\Library\Scripture\Helper\ScriptureParamsHelper;
 use CWM\Library\Scripture\Importer\BibleImporter;
 use CWM\Library\Scripture\Importer\TranslationUpdates;
@@ -46,6 +47,12 @@ use Joomla\Registry\Registry;
  *
  * Both need {@see self::mayManage()}. `getPassage`, the tooltip's public
  * endpoint, is not one of these: it stays with the content plugin.
+ *
+ * The token travels in the POST body for every action that changes anything,
+ * so it stays out of access logs and browser history, and a link or image
+ * cannot trigger one. Only `getStatus` and `getTranslations`, which read, take
+ * it from the query string. `syncApiBible` also takes the API key from the
+ * body.
  *
  * @since  1.1.33
  */
@@ -474,7 +481,7 @@ final class TranslationsManagerActions
         } catch (\Throwable $e) {
             echo json_encode([
                 'success' => false,
-                'message' => $e->getMessage(),
+                'message' => SafeText::redact($e->getMessage()),
             ], JSON_THROW_ON_ERROR);
         }
 
@@ -492,7 +499,7 @@ final class TranslationsManagerActions
      */
     private function ajaxDownloadTranslation($app): void
     {
-        if (!Session::checkToken('get')) {
+        if (!Session::checkToken('post')) {
             echo json_encode(['success' => false, 'message' => Text::_('JINVALID_TOKEN')], JSON_THROW_ON_ERROR);
             $app->close();
 
@@ -531,7 +538,7 @@ final class TranslationsManagerActions
         } catch (\Throwable $e) {
             echo json_encode([
                 'success' => false,
-                'message' => $e->getMessage(),
+                'message' => SafeText::redact($e->getMessage()),
             ], JSON_THROW_ON_ERROR);
         }
 
@@ -549,7 +556,7 @@ final class TranslationsManagerActions
      */
     private function ajaxRemoveTranslation($app): void
     {
-        if (!Session::checkToken('get')) {
+        if (!Session::checkToken('post')) {
             echo json_encode(['success' => false, 'message' => Text::_('JINVALID_TOKEN')], JSON_THROW_ON_ERROR);
             $app->close();
 
@@ -577,7 +584,7 @@ final class TranslationsManagerActions
         } catch (\Throwable $e) {
             echo json_encode([
                 'success' => false,
-                'message' => $e->getMessage(),
+                'message' => SafeText::redact($e->getMessage()),
             ], JSON_THROW_ON_ERROR);
         }
 
@@ -595,7 +602,7 @@ final class TranslationsManagerActions
      */
     private function ajaxRemoveAllTranslations($app): void
     {
-        if (!Session::checkToken('get')) {
+        if (!Session::checkToken('post')) {
             echo json_encode(['success' => false, 'message' => Text::_('JINVALID_TOKEN')], JSON_THROW_ON_ERROR);
             $app->close();
 
@@ -614,7 +621,7 @@ final class TranslationsManagerActions
         } catch (\Throwable $e) {
             echo json_encode([
                 'success' => false,
-                'message' => $e->getMessage(),
+                'message' => SafeText::redact($e->getMessage()),
             ], JSON_THROW_ON_ERROR);
         }
 
@@ -632,7 +639,7 @@ final class TranslationsManagerActions
      */
     private function ajaxUpdateAllTranslations($app): void
     {
-        if (!Session::checkToken('get')) {
+        if (!Session::checkToken('post')) {
             echo json_encode(['success' => false, 'message' => Text::_('JINVALID_TOKEN')], JSON_THROW_ON_ERROR);
             $app->close();
 
@@ -687,7 +694,7 @@ final class TranslationsManagerActions
         } catch (\Throwable $e) {
             echo json_encode([
                 'success' => false,
-                'message' => $e->getMessage(),
+                'message' => SafeText::redact($e->getMessage()),
             ], JSON_THROW_ON_ERROR);
         }
 
@@ -705,7 +712,7 @@ final class TranslationsManagerActions
      */
     private function ajaxSyncApiBible($app): void
     {
-        if (!Session::checkToken('get')) {
+        if (!Session::checkToken('post')) {
             echo json_encode(['success' => false, 'message' => Text::_('JINVALID_TOKEN')], JSON_THROW_ON_ERROR);
             $app->close();
 
@@ -715,8 +722,10 @@ final class TranslationsManagerActions
         session_write_close();
 
         try {
-            // Prefer the live key from the form (user may not have saved yet)
-            $liveKey = $app->getInput()->getString('api_key', '');
+            // Prefer the live key from the form (user may not have saved yet).
+            // It is read from the POST body only: a key in the query string
+            // would be written to access logs and browser history.
+            $liveKey = $app->getInput()->post->getString('api_key', '');
             $apiKey  = !empty($liveKey) ? $liveKey : (string) $this->params()->get('api_bible_api_key', '');
 
             if (empty($apiKey)) {
@@ -857,7 +866,7 @@ final class TranslationsManagerActions
                 'message' => Text::sprintf(
                     'LIB_CWMSCRIPTURE_API_BIBLE_SYNC_FAILED_DETAIL',
                     0,
-                    $e->getMessage()
+                    SafeText::redact($e->getMessage())
                 ),
             ], JSON_THROW_ON_ERROR);
         }
@@ -876,7 +885,7 @@ final class TranslationsManagerActions
      */
     private function ajaxCleanupProvider($app): void
     {
-        if (!Session::checkToken('get')) {
+        if (!Session::checkToken('post')) {
             echo json_encode(['success' => false, 'message' => Text::_('JINVALID_TOKEN')], JSON_THROW_ON_ERROR);
             $app->close();
 
@@ -903,7 +912,7 @@ final class TranslationsManagerActions
         } catch (\Throwable $e) {
             echo json_encode([
                 'success' => false,
-                'message' => $e->getMessage(),
+                'message' => SafeText::redact($e->getMessage()),
             ], JSON_THROW_ON_ERROR);
         }
 
@@ -921,14 +930,16 @@ final class TranslationsManagerActions
      */
     private function ajaxSaveParams($app): void
     {
-        if (!Session::checkToken()) {
+        if (!Session::checkToken('post')) {
             echo json_encode(['success' => false, 'message' => Text::_('JINVALID_TOKEN')], JSON_THROW_ON_ERROR);
             $app->close();
 
             return;
         }
 
-        if (!$app->getIdentity()->authorise('core.admin')) {
+        // The same gate as every other action. handle() has already applied it;
+        // it is repeated here so this method does not rely on its caller.
+        if (!self::mayManage($app)) {
             echo json_encode(['success' => false, 'message' => Text::_('JLIB_APPLICATION_ERROR_ACCESS_FORBIDDEN')], JSON_THROW_ON_ERROR);
             $app->close();
 
@@ -956,7 +967,7 @@ final class TranslationsManagerActions
         } catch (\Throwable $e) {
             echo json_encode([
                 'success' => false,
-                'message' => $e->getMessage(),
+                'message' => SafeText::redact($e->getMessage()),
             ], JSON_THROW_ON_ERROR);
         }
 

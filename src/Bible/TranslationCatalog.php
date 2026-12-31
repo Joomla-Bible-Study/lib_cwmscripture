@@ -15,6 +15,7 @@ namespace CWM\Library\Scripture\Bible;
 \defined('_JEXEC') or die;
 // phpcs:enable PSR1.Files.SideEffects
 
+use CWM\Library\Scripture\Helper\SafeText;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Log\Log;
 use Joomla\Database\DatabaseInterface;
@@ -225,17 +226,20 @@ final class TranslationCatalog
      *
      * The servable copies of the same text come first, preferred first. The
      * requested abbreviation always ends the list if it isn't already in it, so
-     * a version missing from the catalog is still tried as before.
+     * a version missing from the catalog is still tried as before. A lookup
+     * for a visitor passes $appendRequested false for a version the site doesn't
+     * list, so it never becomes a request of its own.
      *
-     * @param   string        $version  The requested abbreviation
-     * @param   list<object>  $rows     Catalog rows with abbreviation, installed and source
-     * @param   list<string>  $sources  The servable online sources
+     * @param   string        $version          The requested abbreviation
+     * @param   list<object>  $rows             Catalog rows with abbreviation, installed and source
+     * @param   list<string>  $sources          The servable online sources
+     * @param   bool          $appendRequested  Whether the requested abbreviation ends the list when no copy of it is servable
      *
      * @return  list<string>
      *
      * @since  1.1.35
      */
-    public static function candidates(string $version, array $rows, array $sources): array
+    public static function candidates(string $version, array $rows, array $sources, bool $appendRequested = true): array
     {
         $group  = self::equivalentsOf($version);
         $ranked = [];
@@ -258,11 +262,64 @@ final class TranslationCatalog
 
         $candidates = array_map('strval', array_keys($ranked));
 
-        if (!\in_array(strtolower($version), $candidates, true)) {
+        if ($appendRequested && !\in_array(strtolower($version), $candidates, true)) {
             $candidates[] = $version;
         }
 
         return $candidates;
+    }
+
+    /**
+     * Whether the catalog has a row for exactly this abbreviation.
+     *
+     * @param   string        $version  The abbreviation
+     * @param   list<object>  $rows     Catalog rows with abbreviation
+     *
+     * @return  bool
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function hasRow(string $version, array $rows): bool
+    {
+        $version = strtolower($version);
+
+        foreach ($rows as $row) {
+            if (strtolower((string) $row->abbreviation) === $version) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether the site offers a version: it is the site's default, or the
+     * catalog lists it, or lists another copy of the same text.
+     *
+     * The rule the CWM Scripture content plugin applies to its public endpoint,
+     * for lookups that can be started by a visitor.
+     *
+     * @param   string        $version  The requested abbreviation
+     * @param   string        $default  The site's default version
+     * @param   list<object>  $rows     Catalog rows with abbreviation; none when the catalog can't be read
+     *
+     * @return  bool
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public static function offers(string $version, string $default, array $rows): bool
+    {
+        if (strtolower($version) === strtolower($default)) {
+            return true;
+        }
+
+        foreach (self::equivalentsOf($version) as $abbreviation) {
+            if (self::hasRow($abbreviation, $rows)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -322,7 +379,7 @@ final class TranslationCatalog
             self::$rows = $db->setQuery($query)->loadObjectList() ?: [];
         } catch (\Throwable $e) {
             // The catalog may not exist yet during install.
-            Log::add('Could not read the translation catalog: ' . $e->getMessage(), Log::WARNING, 'cwmscripture.bible');
+            Log::add('Could not read the translation catalog: ' . SafeText::exception($e), Log::WARNING, 'cwmscripture.bible');
 
             return [];
         }

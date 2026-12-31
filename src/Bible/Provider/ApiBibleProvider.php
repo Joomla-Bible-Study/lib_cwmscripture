@@ -14,6 +14,7 @@ namespace CWM\Library\Scripture\Bible\Provider;
 use CWM\Library\Scripture\Bible\AbstractBibleProvider;
 use CWM\Library\Scripture\Bible\BiblePassageResult;
 use CWM\Library\Scripture\Book\BookCodes;
+use CWM\Library\Scripture\Helper\SafeText;
 use CWM\Library\Scripture\Helper\ScriptureHelper;
 use CWM\Library\Scripture\Helper\ScriptureReference;
 use Joomla\CMS\Log\Log;
@@ -103,6 +104,32 @@ class ApiBibleProvider extends AbstractBibleProvider
     }
 
     /**
+     * API.Bible's text is plain text, stored as it came.
+     *
+     * @return  bool
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[\Override]
+    protected function cacheHoldsHtml(): bool
+    {
+        return false;
+    }
+
+    /**
+     * The API key, so no log line can carry it.
+     *
+     * @return  list<string>
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[\Override]
+    protected function logSecrets(): array
+    {
+        return [$this->apiKey];
+    }
+
+    /**
      * Constructor.
      *
      * @param   string  $apiKey  API.Bible API key
@@ -187,16 +214,22 @@ class ApiBibleProvider extends AbstractBibleProvider
             return $single;
         }
 
-        $cached = $this->readCache('api_bible', $translation, $reference);
+        // One row per passage, however the caller spelled it.
+        $cacheKey = self::cacheKeyFor($reference);
+        $cached   = $this->readCache('api_bible', $translation, $cacheKey);
 
         if ($cached) {
-            return $cached;
+            return $this->relabel($this->htmlFromPlain($cached), $reference);
         }
 
         $bibleId = $this->getBibleId($translation);
 
         if (empty($bibleId)) {
-            Log::add('ApiBible: No Bible ID for translation "' . $translation . '"', Log::WARNING, 'cwmscripture.bible');
+            Log::add(
+                'ApiBible: No Bible ID for translation "' . SafeText::forLog($translation) . '"',
+                Log::WARNING,
+                'cwmscripture.bible'
+            );
 
             return new BiblePassageResult(
                 reference: $reference,
@@ -207,7 +240,11 @@ class ApiBibleProvider extends AbstractBibleProvider
         $passageId = $this->buildPassageId($reference);
 
         if (empty($passageId)) {
-            Log::add('ApiBible: Failed to parse reference "' . $reference . '"', Log::WARNING, 'cwmscripture.bible');
+            Log::add(
+                'ApiBible: Failed to parse reference "' . SafeText::forLog($reference) . '"',
+                Log::WARNING,
+                'cwmscripture.bible'
+            );
 
             return new BiblePassageResult(
                 reference: $reference,
@@ -215,7 +252,7 @@ class ApiBibleProvider extends AbstractBibleProvider
             );
         }
 
-        return $this->fetchByPassageId($passageId, $bibleId, $reference, $translation);
+        return $this->fetchByPassageId($passageId, $bibleId, $reference, $translation, $cacheKey);
     }
 
     /**
@@ -254,14 +291,14 @@ class ApiBibleProvider extends AbstractBibleProvider
         $cached = $this->readCache('api_bible', $translation, $reference);
 
         if ($cached) {
-            return $cached;
+            return $this->htmlFromPlain($cached);
         }
 
         $bibleId = $this->getBibleId($translation);
 
         if (empty($bibleId)) {
             Log::add(
-                'ApiBible: No Bible ID for translation "' . $translation . '"',
+                'ApiBible: No Bible ID for translation "' . SafeText::forLog($translation) . '"',
                 Log::WARNING,
                 'cwmscripture.bible'
             );
@@ -292,8 +329,9 @@ class ApiBibleProvider extends AbstractBibleProvider
      *
      * @param   string  $passageId    OSIS/USFM passage id, e.g. `JHN.3.16`
      * @param   string  $bibleId      api.bible Bible id
-     * @param   string  $reference    Human-readable reference, used for cache and display
+     * @param   string  $reference    Human-readable reference, used for display
      * @param   string  $translation  Translation abbreviation
+     * @param   string  $cacheKey     The key to cache the passage under; the reference when empty
      *
      * @return  BiblePassageResult
      *
@@ -303,9 +341,11 @@ class ApiBibleProvider extends AbstractBibleProvider
         string $passageId,
         string $bibleId,
         string $reference,
-        string $translation
+        string $translation,
+        string $cacheKey = ''
     ): BiblePassageResult {
-        $url  = self::API_BASE . '/bibles/' . urlencode($bibleId)
+        $cacheKey = $cacheKey !== '' ? $cacheKey : $reference;
+        $url      = self::API_BASE . '/bibles/' . urlencode($bibleId)
             . '/passages/' . urlencode($passageId)
             . '?content-type=text&include-verse-numbers=true';
         $body = $this->httpGetWithApiKey($url);
@@ -324,7 +364,11 @@ class ApiBibleProvider extends AbstractBibleProvider
         }
 
         if (!\is_array($data) || !isset($data['data'])) {
-            Log::add('ApiBible: Invalid JSON response for "' . $reference . '"', Log::ERROR, 'cwmscripture.bible');
+            Log::add(
+                'ApiBible: Invalid JSON response for "' . SafeText::forLog($reference) . '"',
+                Log::ERROR,
+                'cwmscripture.bible'
+            );
 
             return new BiblePassageResult(
                 reference: $reference,
@@ -350,14 +394,16 @@ class ApiBibleProvider extends AbstractBibleProvider
             );
         }
 
-        $this->writeCache('api_bible', $translation, $reference, $text, $copyright);
+        // The cache keeps the plain text. The result is HTML, because every
+        // consumer prints a passage's text as it is.
+        $this->writeCache('api_bible', $translation, $cacheKey, $text, $copyright);
 
         return new BiblePassageResult(
-            text: $text,
+            text: SafeText::plainToHtml($text),
             reference: $humanRef,
             translation: $translation,
             copyright: $copyright,
-            isHtml: false
+            isHtml: true
         );
     }
 
@@ -527,7 +573,7 @@ class ApiBibleProvider extends AbstractBibleProvider
      *
      * @since  1.0.0
      */
-    private function getBibleId(string $abbreviation): ?string
+    protected function getBibleId(string $abbreviation): ?string
     {
         try {
             $db    = $this->getDatabase();
@@ -548,6 +594,9 @@ class ApiBibleProvider extends AbstractBibleProvider
     /**
      * Perform an HTTP GET with the api-key header.
      *
+     * Redirects are not followed: the header would go with the request to
+     * whatever host the redirect names.
+     *
      * @param   string  $url      URL to fetch
      * @param   int     $timeout  Timeout in seconds
      *
@@ -555,11 +604,11 @@ class ApiBibleProvider extends AbstractBibleProvider
      *
      * @since  1.0.0
      */
-    private function httpGetWithApiKey(string $url, int $timeout = 15): ?string
+    protected function httpGetWithApiKey(string $url, int $timeout = 15): ?string
     {
         try {
             $factory  = new HttpFactory();
-            $http     = $factory->getHttp();
+            $http     = $factory->getHttp(['follow_location' => false]);
             $response = $http->get($url, ['api-key' => $this->apiKey], $timeout);
             $code     = $response->getStatusCode();
 
@@ -567,9 +616,17 @@ class ApiBibleProvider extends AbstractBibleProvider
                 return (string) $response->getBody();
             }
 
-            Log::add('ApiBible: HTTP ' . $code . ' from ' . strtok($url, '?'), Log::ERROR, 'cwmscripture.bible');
+            Log::add(
+                'ApiBible: HTTP ' . $code . ' from ' . SafeText::forLog((string) strtok($url, '?')),
+                Log::ERROR,
+                'cwmscripture.bible'
+            );
         } catch (\Exception $e) {
-            Log::add('ApiBible: HTTP error: ' . $e->getMessage(), Log::ERROR, 'cwmscripture.bible');
+            Log::add(
+                'ApiBible: HTTP error: ' . SafeText::exception($e, $this->logSecrets()),
+                Log::ERROR,
+                'cwmscripture.bible'
+            );
         }
 
         return null;

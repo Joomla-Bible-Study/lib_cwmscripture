@@ -68,29 +68,61 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     /**
-     * Build popover HTML content.
+     * Parse trusted markup into nodes.
+     *
+     * @param {string} html Markup
+     * @returns {DocumentFragment}
+     */
+    const markupToNodes = (html) => {
+        const template = document.createElement('template');
+
+        template.innerHTML = html;
+
+        return template.content;
+    };
+
+    /**
+     * Build popover content.
+     *
+     * The passage text and the credit are markup the library's renderer
+     * produced. The copyright is plain text, whatever the translation's
+     * publisher put in it, so it goes in as a text node and is never parsed.
      *
      * @param {object} data Passage response data
-     * @returns {string} HTML content
+     * @returns {DocumentFragment} Nodes for the popover body
      */
     const buildContent = (data) => {
         if (!data.success || !data.text) {
-            return `<div class="proclaim-tooltip-error">${
+            return markupToNodes(`<div class="proclaim-tooltip-error">${
                 Joomla.Text._('JBS_CMN_TOOLTIP_UNAVAILABLE', 'Passage unavailable')
-            }</div>`;
+            }</div>`);
         }
 
-        let html = `<div class="proclaim-tooltip-body">${data.text}</div>`;
+        const fragment = markupToNodes(`<div class="proclaim-tooltip-body">${data.text}</div>`);
 
         // The credit is fixed markup from the library's renderer, such as
         // API.Bible's linked credit, which its terms ask to be shown.
-        const footer = [data.copyright, data.credit].filter(Boolean).join(' ');
+        if (data.copyright || data.credit) {
+            const footer = document.createElement('div');
 
-        if (footer) {
-            html += `<div class="proclaim-tooltip-copyright">${footer}</div>`;
+            footer.className = 'proclaim-tooltip-copyright';
+
+            if (data.copyright) {
+                footer.appendChild(document.createTextNode(data.copyright));
+            }
+
+            if (data.credit) {
+                if (data.copyright) {
+                    footer.appendChild(document.createTextNode(' '));
+                }
+
+                footer.appendChild(markupToNodes(data.credit));
+            }
+
+            fragment.appendChild(footer);
         }
 
-        return html;
+        return fragment;
     };
 
     /**
@@ -133,17 +165,17 @@ document.addEventListener('DOMContentLoaded', () => {
      * which internally disposes and re-shows the popover — creating
      * competing animation callbacks that hide it unexpectedly.
      *
-     * @param {bootstrap.Popover} pop  Popover instance
-     * @param {string}            html New body HTML
+     * @param {bootstrap.Popover} pop      Popover instance
+     * @param {Node}              contents New body contents
      */
-    const updatePopoverBody = (pop, html) => {
+    const updatePopoverBody = (pop, contents) => {
         const tip = pop.getTipElement ? pop.getTipElement() : pop.tip;
 
         if (tip) {
             const body = tip.querySelector('.popover-body');
 
             if (body) {
-                body.innerHTML = html;
+                body.replaceChildren(contents);
             }
         }
     };
@@ -183,9 +215,7 @@ document.addEventListener('DOMContentLoaded', () => {
             setCache(ref, version, data);
             updatePopoverBody(pop, buildContent(data));
         } catch {
-            updatePopoverBody(pop, `<div class="proclaim-tooltip-error">${
-                Joomla.Text._('JBS_CMN_TOOLTIP_UNAVAILABLE', 'Passage unavailable')
-            }</div>`);
+            updatePopoverBody(pop, buildContent({ success: false }));
         }
     };
 

@@ -67,7 +67,10 @@ class AudioPassageResult
     public array $verseTiming;
 
     /**
-     * Copyright notice for this audio.
+     * Copyright notice for this audio, as plain text.
+     *
+     * It is never markup: a renderer must escape it, or insert it as a text
+     * node.
      *
      * @var  string
      * @since  1.2.0

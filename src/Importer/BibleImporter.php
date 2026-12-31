@@ -12,6 +12,7 @@
 namespace CWM\Library\Scripture\Importer;
 
 use CWM\Library\Scripture\Bible\TranslationCatalog;
+use CWM\Library\Scripture\Helper\SafeText;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Log\Log;
 use Joomla\Database\DatabaseInterface;
@@ -103,7 +104,7 @@ class BibleImporter
             if ($existing > 0) {
                 self::updateTranslationRecord($abbreviation, $existing, [], 0);
                 Log::add(
-                    'BibleImporter: skipped download for "' . $abbreviation . '" — ' . $existing . ' verses already present',
+                    'BibleImporter: skipped download for "' . SafeText::forLog($abbreviation) . '" — ' . $existing . ' verses already present',
                     Log::INFO,
                     'cwmscripture.bible'
                 );
@@ -126,7 +127,7 @@ class BibleImporter
             $response = $http->get($booksUrl, $headers, self::HTTP_TIMEOUT);
 
             if ($response->getStatusCode() !== 200) {
-                Log::add('BibleImporter: HTTP ' . $response->getStatusCode() . ' fetching book list for "' . $abbreviation . '"', Log::ERROR, 'cwmscripture.bible');
+                Log::add('BibleImporter: HTTP ' . $response->getStatusCode() . ' fetching book list for "' . SafeText::forLog($abbreviation) . '"', Log::ERROR, 'cwmscripture.bible');
 
                 return -1;
             }
@@ -138,12 +139,12 @@ class BibleImporter
             }
 
             if (!\is_array($books) || empty($books)) {
-                Log::add('BibleImporter: Invalid or empty book list for "' . $abbreviation . '"', Log::ERROR, 'cwmscripture.bible');
+                Log::add('BibleImporter: Invalid or empty book list for "' . SafeText::forLog($abbreviation) . '"', Log::ERROR, 'cwmscripture.bible');
 
                 return -1;
             }
         } catch (\Exception $e) {
-            Log::add('BibleImporter: Error fetching book list: ' . $e->getMessage(), Log::ERROR, 'cwmscripture.bible');
+            Log::add('BibleImporter: Error fetching book list: ' . SafeText::exception($e), Log::ERROR, 'cwmscripture.bible');
 
             return -1;
         }
@@ -165,7 +166,7 @@ class BibleImporter
 
             if ($bookData === null) {
                 Log::add(
-                    'BibleImporter: book ' . $bookNr . ' of "' . $abbreviation . '" could not be fetched; the stored copy is unchanged',
+                    'BibleImporter: book ' . $bookNr . ' of "' . SafeText::forLog($abbreviation) . '" could not be fetched; the stored copy is unchanged',
                     Log::ERROR,
                     'cwmscripture.bible'
                 );
@@ -205,7 +206,7 @@ class BibleImporter
         }
 
         if ($rows === []) {
-            Log::add('BibleImporter: no verses found for "' . $abbreviation . '"; the stored copy is unchanged', Log::ERROR, 'cwmscripture.bible');
+            Log::add('BibleImporter: no verses found for "' . SafeText::forLog($abbreviation) . '"; the stored copy is unchanged', Log::ERROR, 'cwmscripture.bible');
 
             return -1;
         }
@@ -232,7 +233,7 @@ class BibleImporter
             TranslationCatalog::reset();
 
             Log::add(
-                'BibleImporter: storing "' . $abbreviation . '" failed, so the earlier copy was kept: ' . $e->getMessage(),
+                'BibleImporter: storing "' . SafeText::forLog($abbreviation) . '" failed, so the earlier copy was kept: ' . SafeText::exception($e),
                 Log::ERROR,
                 'cwmscripture.bible'
             );
