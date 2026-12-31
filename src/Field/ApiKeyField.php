@@ -11,7 +11,9 @@
 
 namespace CWM\Library\Scripture\Field;
 
+use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Field\PasswordField;
+use Joomla\CMS\Language\Text;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -27,6 +29,12 @@ use Joomla\CMS\Form\Field\PasswordField;
  * own asset-managed `field.passwordview` script instead of an inline script
  * tag duplicated on every field instance.
  *
+ * With `masked="true"` the stored value never reaches the page: the input
+ * renders empty with a hint that a value is saved, and a Clear tick named
+ * `<field name>_clear` lets the user empty it. The form's model must keep the
+ * stored value when the field arrives blank and empty it when the tick is set.
+ * Without the attribute the field renders exactly as before.
+ *
  * @since  1.1.0
  */
 class ApiKeyField extends PasswordField
@@ -38,6 +46,14 @@ class ApiKeyField extends PasswordField
      * @since  1.1.0
      */
     protected $type = 'ApiKey';
+
+    /**
+     * Suffix of the Clear tick's name, appended to the field's own name.
+     *
+     * @var    string
+     * @since  __DEPLOY_VERSION__
+     */
+    public const CLEAR_SUFFIX = '_clear';
 
     /**
      * Method to attach a Form object to the field.
@@ -76,5 +92,116 @@ class ApiKeyField extends PasswordField
         }
 
         return $return;
+    }
+
+    /**
+     * Whether this field withholds its stored value from the page.
+     *
+     * @return  bool
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function isMasked(): bool
+    {
+        return filter_var((string) $this->element['masked'], FILTER_VALIDATE_BOOLEAN);
+    }
+
+    /**
+     * Layout data, with the stored value withheld when the field is masked.
+     *
+     * A subclass that overrides this method does its own masking, so the
+     * data passes through untouched for it.
+     *
+     * @return  array  The layout data.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[\Override]
+    protected function getLayoutData()
+    {
+        $data = parent::getLayoutData();
+
+        if (!$this->isMasked() || $this->overriddenBySubclass('getLayoutData')) {
+            return $data;
+        }
+
+        if ((string) ($data['value'] ?? '') !== '') {
+            self::loadLanguage();
+            $data['hint'] = Text::_('LIB_CWMSCRIPTURE_APIKEY_SAVED');
+        }
+
+        $data['value'] = '';
+
+        return $data;
+    }
+
+    /**
+     * The input, with a Clear tick beside it when a masked field holds a stored value.
+     *
+     * A subclass that overrides this method adds its own tick, so none is
+     * added here for it.
+     *
+     * @return  string  The field input markup.
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[\Override]
+    protected function getInput()
+    {
+        $html = parent::getInput();
+
+        if (
+            !$this->isMasked()
+            || (string) $this->value === ''
+            || $this->overriddenBySubclass('getInput')
+        ) {
+            return $html;
+        }
+
+        self::loadLanguage();
+
+        $name = str_ends_with((string) $this->name, ']')
+            ? substr((string) $this->name, 0, -1) . self::CLEAR_SUFFIX . ']'
+            : $this->name . self::CLEAR_SUFFIX;
+        $id   = $this->id . self::CLEAR_SUFFIX;
+
+        return $html
+            . '<div class="form-check mt-2">'
+            . '<input type="checkbox" class="form-check-input" id="' . htmlspecialchars($id, ENT_QUOTES) . '"'
+            . ' name="' . htmlspecialchars($name, ENT_QUOTES) . '" value="1">'
+            . '<label class="form-check-label" for="' . htmlspecialchars($id, ENT_QUOTES) . '">'
+            . htmlspecialchars(Text::_('LIB_CWMSCRIPTURE_APIKEY_CLEAR'), ENT_QUOTES) . '</label></div>';
+    }
+
+    /**
+     * Whether a subclass declares its own version of a method of this class.
+     *
+     * @param   string  $method  The method name.
+     *
+     * @return  bool
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function overriddenBySubclass(string $method): bool
+    {
+        return (new \ReflectionMethod($this, $method))->getDeclaringClass()->getName() !== self::class;
+    }
+
+    /**
+     * Load the library's language file, which holds the hint and the Clear label.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function loadLanguage(): void
+    {
+        try {
+            $language = Factory::getApplication()->getLanguage();
+            $language->load('lib_cwmscripture', JPATH_ADMINISTRATOR);
+            $language->load('lib_cwmscripture', JPATH_LIBRARIES . '/cwmscripture');
+        } catch (\Throwable) {
+            // No application (a test, or the CLI): the keys render as they are.
+        }
     }
 }

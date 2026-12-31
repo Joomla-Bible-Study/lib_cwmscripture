@@ -628,8 +628,14 @@ function initBibleTranslations() {
         const apiBibleRadio = document.querySelector('input[name="jform[params][provider_api_bible]"]:checked');
         const apiBibleOn = apiBibleRadio ? apiBibleRadio.value === '1' : false;
 
+        // A key counts when one is typed, or when one is stored and its input
+        // renders empty to keep it out of the page (data-api-key-saved="1"),
+        // unless the stored key's Clear tick is set.
         const apiKeyInput = document.querySelector('input[name="jform[params][api_bible_api_key]"]');
-        const hasApiKey = apiKeyInput ? apiKeyInput.value.trim() !== '' : false;
+        const typedApiKey = apiKeyInput ? apiKeyInput.value.trim() !== '' : false;
+        const clearTick = document.querySelector('input[name="jform[params][api_bible_api_key_clear]"]');
+        const savedApiKey = config.dataset.apiKeySaved === '1' && !(clearTick && clearTick.checked);
+        const hasApiKey = typedApiKey || savedApiKey;
 
         const enabledSources = [];
 

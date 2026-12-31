@@ -85,13 +85,19 @@ class TranslationsmanagerField extends FormField
      * Can be called from any template. Outputs the same HTML for both
      * the plugin settings page and Proclaim's Admin Center.
      *
+     * With `$maskApiKey` the API.Bible key input renders empty, with a hint
+     * that a key is saved and a Clear tick named `api_bible_api_key_clear`.
+     * Only pass it from a form whose save keeps the stored key when the field
+     * arrives blank, and empties it when the tick is set.
+     *
      * @param   string  $fieldPrefix  Form field name prefix (e.g. "jform[params]")
+     * @param   bool    $maskApiKey   Withhold the stored API.Bible key from the page
      *
      * @return  string  HTML output
      *
      * @since  1.1.0
      */
-    public static function renderScriptureTab(string $fieldPrefix = 'jform[params]'): string
+    public static function renderScriptureTab(string $fieldPrefix = 'jform[params]', bool $maskApiKey = false): string
     {
         // Load library language file
         Factory::getApplication()->getLanguage()->load('lib_cwmscripture', JPATH_ADMINISTRATOR);
@@ -152,26 +158,7 @@ class TranslationsmanagerField extends FormField
         );
 
         // API Key
-        $maskedKey = $apiBibleKey !== ''
-            ? str_repeat("\u{2022}", 20) . substr($apiBibleKey, -4)
-            : '';
-
-        $apiKeyHidden = $providerApiBible ? '' : ' style="display:none;"';
-        $html .= '<div class="control-group" id="api-bible-key-group"' . $apiKeyHidden . '>';
-        $html .= '<div class="control-label"><label for="jform_params_api_bible_api_key">'
-            . Text::_('LIB_CWMSCRIPTURE_APIKEY_LABEL') . '</label></div>';
-        $html .= '<div class="controls"><div class="input-group">';
-        $html .= '<input type="password" name="' . self::esc($fieldPrefix . '[api_bible_api_key]') . '" '
-            . 'id="jform_params_api_bible_api_key" '
-            . 'value="' . self::esc($apiBibleKey) . '" '
-            . 'placeholder="' . self::esc($maskedKey) . '" '
-            . 'class="form-control" />';
-        $html .= '<button type="button" class="btn btn-secondary" id="jform_params_api_key_toggle" '
-            . 'aria-label="Toggle visibility">'
-            . '<span class="icon-eye" aria-hidden="true"></span></button>';
-        $html .= '</div>';
-        $html .= '<div class="form-text">' . Text::_('LIB_CWMSCRIPTURE_APIKEY_DESC') . '</div>';
-        $html .= '</div></div>';
+        $html .= self::renderApiBibleKeyInput($fieldPrefix, $apiBibleKey, $providerApiBible !== 0, $maskApiKey);
 
         // Get API Key + Sync buttons
         $html .= '<div id="api-bible-key-row" class="mb-3" style="display:none;">';
@@ -290,6 +277,7 @@ class TranslationsmanagerField extends FormField
         // ── Config div for bible-translations.js ──
         $html .= '<div id="bible-translations-config" class="d-none"'
             . ' data-ajax-url="' . self::esc(self::ajaxUrl()) . '"'
+            . ' data-api-key-saved="' . self::apiKeySavedFlag($apiBibleKey) . '"'
             . ' data-gdpr-mode="' . $gdprMode . '"'
             . ' data-token="' . $token . '"'
             . ' data-str-loading="' . self::esc(Text::_('LIB_CWMSCRIPTURE_STR_LOADING')) . '"'
@@ -400,6 +388,83 @@ class TranslationsmanagerField extends FormField
             . '</script>';
 
         return $html;
+    }
+
+    /**
+     * Render the API.Bible key input.
+     *
+     * Unmasked, the input carries the stored key, with its last four
+     * characters in the placeholder. Masked, it renders empty with a hint that
+     * a key is saved, and a Clear tick beside it when one is.
+     *
+     * @param   string  $fieldPrefix  Form field name prefix (e.g. "jform[params]")
+     * @param   string  $apiBibleKey  The stored key
+     * @param   bool    $visible      Whether the API.Bible provider is enabled
+     * @param   bool    $mask         Withhold the stored key from the page
+     *
+     * @return  string  HTML output
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function renderApiBibleKeyInput(string $fieldPrefix, string $apiBibleKey, bool $visible, bool $mask): string
+    {
+        $saved = trim($apiBibleKey) !== '';
+
+        if ($mask) {
+            $value       = '';
+            $placeholder = $saved ? Text::_('LIB_CWMSCRIPTURE_APIKEY_SAVED') : '';
+        } else {
+            $value       = $apiBibleKey;
+            $placeholder = $apiBibleKey !== ''
+                ? str_repeat("\u{2022}", 20) . substr($apiBibleKey, -4)
+                : '';
+        }
+
+        $apiKeyHidden = $visible ? '' : ' style="display:none;"';
+        $html         = '<div class="control-group" id="api-bible-key-group"' . $apiKeyHidden . '>';
+        $html .= '<div class="control-label"><label for="jform_params_api_bible_api_key">'
+            . Text::_('LIB_CWMSCRIPTURE_APIKEY_LABEL') . '</label></div>';
+        $html .= '<div class="controls"><div class="input-group">';
+        $html .= '<input type="password" name="' . self::esc($fieldPrefix . '[api_bible_api_key]') . '" '
+            . 'id="jform_params_api_bible_api_key" '
+            . 'value="' . self::esc($value) . '" '
+            . 'placeholder="' . self::esc($placeholder) . '" '
+            . 'class="form-control" />';
+        $html .= '<button type="button" class="btn btn-secondary" id="jform_params_api_key_toggle" '
+            . 'aria-label="Toggle visibility">'
+            . '<span class="icon-eye" aria-hidden="true"></span></button>';
+        $html .= '</div>';
+
+        if ($mask && $saved) {
+            $clearId = 'jform_params_api_bible_api_key' . ApiKeyField::CLEAR_SUFFIX;
+            $html .= '<div class="form-check mt-2">'
+                . '<input type="checkbox" class="form-check-input" id="' . self::esc($clearId) . '"'
+                . ' name="' . self::esc($fieldPrefix . '[api_bible_api_key' . ApiKeyField::CLEAR_SUFFIX . ']') . '" value="1">'
+                . '<label class="form-check-label" for="' . self::esc($clearId) . '">'
+                . self::esc(Text::_('LIB_CWMSCRIPTURE_APIKEY_CLEAR')) . '</label></div>';
+        }
+
+        $html .= '<div class="form-text">' . Text::_('LIB_CWMSCRIPTURE_APIKEY_DESC') . '</div>';
+        $html .= '</div></div>';
+
+        return $html;
+    }
+
+    /**
+     * The value of the config element's `data-api-key-saved` attribute.
+     *
+     * Tells the script that an API.Bible key is stored even when its input
+     * renders empty.
+     *
+     * @param   string  $apiBibleKey  The stored key
+     *
+     * @return  string  "1" when a key is stored, otherwise "0"
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function apiKeySavedFlag(string $apiBibleKey): string
+    {
+        return trim($apiBibleKey) !== '' ? '1' : '0';
     }
 
     /**
