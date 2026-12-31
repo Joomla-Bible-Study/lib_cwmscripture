@@ -23,7 +23,7 @@ namespace CWM\Library\Scripture\Helper;
  * how each is neutralised: for a log line, for an HTML page, and for a message
  * that might carry an API key.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  1.1.39
  */
 final class SafeText
 {
@@ -31,7 +31,7 @@ final class SafeText
      * The longest a value gets in a log line, in characters.
      *
      * @var    int
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.39
      */
     public const int LOG_LENGTH = 200;
 
@@ -39,7 +39,7 @@ final class SafeText
      * What replaces a secret in a message.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.39
      */
     private const string REDACTED = '[redacted]';
 
@@ -57,7 +57,7 @@ final class SafeText
      *
      * @return  string
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     public static function forLog(string $value, int $max = self::LOG_LENGTH): string
     {
@@ -85,7 +85,7 @@ final class SafeText
      *
      * @return  string
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     public static function redact(string $message, array $secrets = []): string
     {
@@ -119,7 +119,7 @@ final class SafeText
      *
      * @return  string
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     public static function exception(\Throwable $e, array $secrets = []): string
     {
@@ -136,7 +136,7 @@ final class SafeText
      *
      * @return  string  HTML
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     public static function plainToHtml(string $text): string
     {
@@ -158,7 +158,7 @@ final class SafeText
      *
      * @return  string  HTML
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     public static function supOnly(string $text): string
     {

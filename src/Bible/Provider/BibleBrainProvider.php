@@ -91,7 +91,7 @@ class BibleBrainProvider extends AbstractBibleProvider implements AudioProviderI
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[\Override]
     protected function cacheHoldsHtml(): bool
@@ -104,7 +104,7 @@ class BibleBrainProvider extends AbstractBibleProvider implements AudioProviderI
      *
      * @return  list<string>
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[\Override]
     protected function logSecrets(): array
@@ -121,7 +121,7 @@ class BibleBrainProvider extends AbstractBibleProvider implements AudioProviderI
      *
      * @return  array<string, mixed>
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[\Override]
     protected function httpOptions(): array

@@ -37,7 +37,7 @@ final class TranslationsManagerTransportTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     protected function setUp(): void
     {
@@ -51,7 +51,7 @@ final class TranslationsManagerTransportTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     protected function tearDown(): void
     {
@@ -65,7 +65,7 @@ final class TranslationsManagerTransportTest extends TestCase
      *
      * @return  array<string, array{0: string}>
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     public static function changingActions(): array
     {
@@ -87,7 +87,7 @@ final class TranslationsManagerTransportTest extends TestCase
      *
      * @return  array<string, array{0: string}>
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     public static function readingActions(): array
     {
@@ -99,7 +99,7 @@ final class TranslationsManagerTransportTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[TestDox('The two lists cover every JSON action, so a new action must pick a side')]
     public function testListsCoverEveryJsonAction(): void
@@ -116,7 +116,7 @@ final class TranslationsManagerTransportTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[DataProvider('changingActions')]
     #[TestDox('$action takes its token from the POST body')]
@@ -135,7 +135,7 @@ final class TranslationsManagerTransportTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[DataProvider('changingActions')]
     #[TestDox('$action refuses a token that arrived in the query string')]
@@ -156,7 +156,7 @@ final class TranslationsManagerTransportTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[DataProvider('readingActions')]
     #[TestDox('$action, which only reads, still takes its token from the query string')]
@@ -173,7 +173,7 @@ final class TranslationsManagerTransportTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[TestDox('The sync reads the live API key from the POST body')]
     public function testSyncReadsTheKeyFromThePostBody(): void
@@ -190,7 +190,7 @@ final class TranslationsManagerTransportTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[TestDox('The sync ignores an API key in the query string')]
     public function testSyncIgnoresTheKeyInTheQueryString(): void
@@ -207,7 +207,7 @@ final class TranslationsManagerTransportTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[TestDox('saveParams asks the same gate as the other actions, not global core.admin')]
     public function testSaveParamsUsesTheSameGate(): void
@@ -226,7 +226,7 @@ final class TranslationsManagerTransportTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[TestDox('saveParams refuses a user without the plugin rights, even a Super User check would not help')]
     public function testSaveParamsStillRefusesOthers(): void
@@ -248,7 +248,7 @@ final class TranslationsManagerTransportTest extends TestCase
      *
      * @return  array{message: string}
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     private static function dispatch(string $action, object $user, array $query = [], array $post = []): array
     {
@@ -262,7 +262,7 @@ final class TranslationsManagerTransportTest extends TestCase
              * @param   array              $query   Query string values
              * @param   array              $post    POST body values
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             public function __construct(
                 private readonly object $user,
@@ -279,7 +279,7 @@ final class TranslationsManagerTransportTest extends TestCase
              *
              * @return  bool
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             public function isClient(string $name): bool
             {
@@ -291,7 +291,7 @@ final class TranslationsManagerTransportTest extends TestCase
              *
              * @return  object
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             public function getIdentity(): object
             {
@@ -303,7 +303,7 @@ final class TranslationsManagerTransportTest extends TestCase
              *
              * @return  object
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             public function getInput(): object
             {
@@ -321,7 +321,7 @@ final class TranslationsManagerTransportTest extends TestCase
                      * @param   array  $query  Query string values
                      * @param   array  $postValues  POST body values
                      *
-                     * @since   __DEPLOY_VERSION__
+                     * @since   1.1.39
                      */
                     public function __construct(private readonly array $query, array $postValues)
                     {
@@ -331,7 +331,7 @@ final class TranslationsManagerTransportTest extends TestCase
                              *
                              * @param   array  $values  POST body values
                              *
-                             * @since   __DEPLOY_VERSION__
+                             * @since   1.1.39
                              */
                             public function __construct(private readonly array $values)
                             {
@@ -345,7 +345,7 @@ final class TranslationsManagerTransportTest extends TestCase
                              *
                              * @return  mixed
                              *
-                             * @since   __DEPLOY_VERSION__
+                             * @since   1.1.39
                              */
                             public function getString(string $name, mixed $default = ''): mixed
                             {
@@ -362,7 +362,7 @@ final class TranslationsManagerTransportTest extends TestCase
                      *
                      * @return  string
                      *
-                     * @since   __DEPLOY_VERSION__
+                     * @since   1.1.39
                      */
                     public function getCmd(string $name, string $default = ''): string
                     {
@@ -377,7 +377,7 @@ final class TranslationsManagerTransportTest extends TestCase
                      *
                      * @return  mixed
                      *
-                     * @since   __DEPLOY_VERSION__
+                     * @since   1.1.39
                      */
                     public function getString(string $name, mixed $default = ''): mixed
                     {
@@ -392,7 +392,7 @@ final class TranslationsManagerTransportTest extends TestCase
                      *
                      * @return  int
                      *
-                     * @since   __DEPLOY_VERSION__
+                     * @since   1.1.39
                      */
                     public function getInt(string $name, int $default = 0): int
                     {
@@ -408,7 +408,7 @@ final class TranslationsManagerTransportTest extends TestCase
              *
              * @return  void
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              * @throws  \RuntimeException  Always, so the test can stop there
              */
             public function close($code = 0): void
@@ -447,7 +447,7 @@ final class TranslationsManagerTransportTest extends TestCase
      *
      * @return  object
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     private static function user(array $grants = []): object
     {
@@ -471,7 +471,7 @@ final class TranslationsManagerTransportTest extends TestCase
              *
              * @param   list<string>  $grants  "action asset" pairs held
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             public function __construct(private readonly array $grants)
             {
@@ -485,7 +485,7 @@ final class TranslationsManagerTransportTest extends TestCase
              *
              * @return  bool
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             public function authorise(string $action, ?string $asset = null): bool
             {

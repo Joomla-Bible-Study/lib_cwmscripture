@@ -25,7 +25,7 @@ use PHPUnit\Framework\TestCase;
  * not reach a provider or add a cache row, and one passage must be one cache
  * row however it is spelled.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  1.1.39
  */
 class LookupBudgetTest extends TestCase
 {
@@ -34,7 +34,7 @@ class LookupBudgetTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     protected function setUp(): void
     {
@@ -48,7 +48,7 @@ class LookupBudgetTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     protected function tearDown(): void
     {
@@ -63,7 +63,7 @@ class LookupBudgetTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     private function seedCatalog(array $abbreviations): void
     {
@@ -89,7 +89,7 @@ class LookupBudgetTest extends TestCase
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     private function reachedAProvider(): bool
     {
@@ -107,7 +107,7 @@ class LookupBudgetTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[TestDox('a version with no catalog row and not the default is refused before any provider')]
     public function testUnlistedVersionIsRefused(): void
@@ -129,7 +129,7 @@ class LookupBudgetTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[TestDox('an unlisted version may still be answered from the local verses, and only from them')]
     public function testUnlistedVersionKeepsTheLocalFallback(): void
@@ -147,7 +147,7 @@ class LookupBudgetTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[TestDox('with the catalog unreadable only the default version is offered')]
     public function testUnreadableCatalogOffersOnlyTheDefault(): void
@@ -169,7 +169,7 @@ class LookupBudgetTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[TestDox('a listed version, whatever its case, is looked up')]
     public function testListedVersionIsLookedUp(): void
@@ -186,7 +186,7 @@ class LookupBudgetTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[TestDox('an abbreviation for a text the catalog lists under another is offered')]
     public function testEquivalentAbbreviationIsOffered(): void
@@ -203,7 +203,7 @@ class LookupBudgetTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[TestDox('the requested abbreviation is appended only when asked for')]
     public function testRequestedAbbreviationIsNotAppended(): void
@@ -223,7 +223,7 @@ class LookupBudgetTest extends TestCase
      *
      * @return  GetBibleProvider
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     private static function getBible(array $responses): GetBibleProvider
     {
@@ -232,7 +232,7 @@ class LookupBudgetTest extends TestCase
              * Rows written, keyed "provider|translation|reference".
              *
              * @var    array<string, string>
-             * @since  __DEPLOY_VERSION__
+             * @since  1.1.39
              */
             public array $store = [];
 
@@ -240,7 +240,7 @@ class LookupBudgetTest extends TestCase
              * Requests made.
              *
              * @var    list<string>
-             * @since  __DEPLOY_VERSION__
+             * @since  1.1.39
              */
             public array $requested = [];
 
@@ -249,7 +249,7 @@ class LookupBudgetTest extends TestCase
              *
              * @param   array<string, string>  $responses  URL => response body
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             public function __construct(private array $responses)
             {
@@ -263,7 +263,7 @@ class LookupBudgetTest extends TestCase
              *
              * @return  string|null
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             protected function httpGet(string $url, int $timeout = 10): ?string
             {
@@ -281,7 +281,7 @@ class LookupBudgetTest extends TestCase
              *
              * @return  BiblePassageResult|null
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             protected function readCache(string $provider, string $translation, string $reference): ?BiblePassageResult
             {
@@ -303,7 +303,7 @@ class LookupBudgetTest extends TestCase
              *
              * @return  void
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             protected function writeCache(
                 string $provider,
@@ -322,7 +322,7 @@ class LookupBudgetTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[TestDox('every spelling of a passage that parses shares one cache row')]
     public function testSpellingsShareOneCacheRow(): void
@@ -352,7 +352,7 @@ class LookupBudgetTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[TestDox('a string the parser cannot read keeps its own cache key')]
     public function testUnparsedStringKeepsItsOwnKey(): void
@@ -374,7 +374,7 @@ class LookupBudgetTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[TestDox('⚠️ a Bible Brain answer with no verse text is not cached')]
     public function testEmptyBibleBrainAnswerIsNotCached(): void
@@ -384,7 +384,7 @@ class LookupBudgetTest extends TestCase
              * Rows written.
              *
              * @var    list<string>
-             * @since  __DEPLOY_VERSION__
+             * @since  1.1.39
              */
             public array $written = [];
 
@@ -397,7 +397,7 @@ class LookupBudgetTest extends TestCase
              *
              * @return  array<string, mixed>|null
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             protected function requestVerses(array $parsed, string $reference, string $translation): ?array
             {
@@ -413,7 +413,7 @@ class LookupBudgetTest extends TestCase
              *
              * @return  BiblePassageResult|null
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             protected function readCache(string $provider, string $translation, string $reference): ?BiblePassageResult
             {
@@ -431,7 +431,7 @@ class LookupBudgetTest extends TestCase
              *
              * @return  void
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             protected function writeCache(
                 string $provider,

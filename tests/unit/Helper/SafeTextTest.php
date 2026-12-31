@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * What SafeText lets into a log line, a message and a page.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  1.1.39
  */
 class SafeTextTest extends TestCase
 {
@@ -24,7 +24,7 @@ class SafeTextTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[TestDox('a forged log line collapses to one line')]
     public function testLineBreaksCollapse(): void
@@ -40,7 +40,7 @@ class SafeTextTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[TestDox('a long value is cut to about 200 characters')]
     public function testLongValueIsTruncated(): void
@@ -56,7 +56,7 @@ class SafeTextTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[TestDox('invalid UTF-8 is replaced, not dropped with the whole value')]
     public function testInvalidUtf8IsScrubbed(): void
@@ -72,7 +72,7 @@ class SafeTextTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[TestDox('API keys are removed from a message')]
     public function testKeysAreRedacted(): void
@@ -94,7 +94,7 @@ class SafeTextTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[TestDox('an exception message is redacted and collapsed')]
     public function testExceptionMessage(): void
@@ -109,7 +109,7 @@ class SafeTextTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[TestDox('plain text is escaped')]
     public function testPlainToHtml(): void
@@ -125,7 +125,7 @@ class SafeTextTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[TestDox('stored text keeps <sup> and escapes every other tag')]
     public function testSupOnly(): void
@@ -147,7 +147,7 @@ class SafeTextTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[TestDox('an unclosed <sup> is closed and a stray </sup> is dropped')]
     public function testSupIsBalanced(): void

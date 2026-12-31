@@ -26,7 +26,7 @@ final class TooltipCopyrightTest extends TestCase
      *
      * @return  array<string, array{0: string}>
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     public static function builds(): array
     {
@@ -43,7 +43,7 @@ final class TooltipCopyrightTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[DataProvider('builds')]
     #[TestDox('The tooltip puts the copyright in a text node, not in markup ($_dataName)')]

@@ -485,7 +485,7 @@ abstract class AbstractBibleProvider implements BibleProviderInterface
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     protected function cacheHoldsHtml(): bool
     {
@@ -504,7 +504,7 @@ abstract class AbstractBibleProvider implements BibleProviderInterface
      *
      * @return  BiblePassageResult  A copy whose text is escaped HTML
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     protected function htmlFromPlain(BiblePassageResult $result): BiblePassageResult
     {
@@ -532,7 +532,7 @@ abstract class AbstractBibleProvider implements BibleProviderInterface
      *
      * @return  BiblePassageResult
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     protected function relabel(BiblePassageResult $result, string $reference): BiblePassageResult
     {
@@ -559,7 +559,7 @@ abstract class AbstractBibleProvider implements BibleProviderInterface
      *
      * @return  string
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     protected static function cacheKeyFor(string $reference): string
     {
@@ -585,7 +585,7 @@ abstract class AbstractBibleProvider implements BibleProviderInterface
      *
      * @return  list<string>
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     protected function logSecrets(): array
     {
@@ -600,7 +600,7 @@ abstract class AbstractBibleProvider implements BibleProviderInterface
      *
      * @return  array<string, mixed>
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     protected function httpOptions(): array
     {
@@ -682,7 +682,7 @@ abstract class AbstractBibleProvider implements BibleProviderInterface
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     protected function pause(int $seconds): void
     {
