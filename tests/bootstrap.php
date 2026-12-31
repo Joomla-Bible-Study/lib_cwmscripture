@@ -252,3 +252,45 @@ if (!class_exists(\Joomla\CMS\Plugin\PluginHelper::class)) {
         }
     ');
 }
+
+// PasswordField, so ApiKeyField can be rendered. setup() takes the field's XML
+// and value; getLayoutData() and getInput() follow core's shape closely enough
+// to show what value and hint reach the input.
+if (!class_exists(\Joomla\CMS\Form\Field\PasswordField::class)) {
+    eval('
+        namespace Joomla\CMS\Form\Field;
+        class PasswordField extends \Joomla\CMS\Form\FormField {
+            protected $type = "Password";
+            protected $element;
+            protected $value;
+            protected $name;
+            protected $id;
+            protected $hint = "";
+            protected $maxLength;
+            protected $autocomplete;
+            public function setup(\SimpleXMLElement $element, $value, $group = null) {
+                $this->element = $element;
+                $this->value   = $value;
+                $fieldName     = (string) $element["name"];
+                $this->name    = $group ? "jform[" . $group . "][" . $fieldName . "]" : "jform[" . $fieldName . "]";
+                $this->id      = $group ? "jform_" . $group . "_" . $fieldName : "jform_" . $fieldName;
+                $this->hint    = (string) $element["hint"];
+                $this->maxLength = 99;
+                return true;
+            }
+            protected function getLayoutData() {
+                return ["name" => $this->name, "id" => $this->id, "value" => $this->value, "hint" => $this->hint];
+            }
+            protected function getInput() {
+                $data = $this->getLayoutData();
+                return "<input type=\"password\" name=\"" . htmlspecialchars((string) $data["name"], ENT_QUOTES)
+                    . "\" id=\"" . htmlspecialchars((string) $data["id"], ENT_QUOTES)
+                    . "\" value=\"" . htmlspecialchars((string) $data["value"], ENT_QUOTES)
+                    . "\" placeholder=\"" . htmlspecialchars((string) $data["hint"], ENT_QUOTES) . "\">";
+            }
+            public function render(): string {
+                return $this->getInput();
+            }
+        }
+    ');
+}

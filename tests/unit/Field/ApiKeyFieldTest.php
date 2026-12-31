@@ -12,11 +12,10 @@
  * hidden span, and the toggle wired through the asset-managed
  * field.passwordview script instead of inline JS.
  *
- * This submodule's test harness stubs only a few Joomla classes (see
- * tests/bootstrap.php) -- Joomla\CMS\Form\Field\PasswordField is not among
- * them, so live instantiation/reflection on inherited behavior isn't
- * possible here. These assertions read the source directly, the same
- * pattern TranslationsEndpointTest.php already uses in this directory.
+ * These assertions read the source directly, the same pattern
+ * TranslationsEndpointTest.php already uses in this directory. Rendering
+ * against the PasswordField stub in tests/bootstrap.php is covered by
+ * ApiKeyFieldMaskingTest.
  *
  * @package    CWM.Library.Scripture.Tests
  * @copyright  (C) 2026 CWM Team All rights reserved
