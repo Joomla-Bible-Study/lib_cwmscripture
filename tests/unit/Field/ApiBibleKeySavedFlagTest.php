@@ -24,7 +24,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Covers the key input, the flag, and the script's reading of both.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  1.1.40
  */
 class ApiBibleKeySavedFlagTest extends TestCase
 {
@@ -36,7 +36,7 @@ class ApiBibleKeySavedFlagTest extends TestCase
      *
      * @return  string  What it returned
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.40
      */
     private static function call(string $method, mixed ...$args): string
     {
@@ -48,7 +48,7 @@ class ApiBibleKeySavedFlagTest extends TestCase
      *
      * @return  string
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.40
      */
     private static function field(): string
     {
@@ -60,7 +60,7 @@ class ApiBibleKeySavedFlagTest extends TestCase
      *
      * @return  string
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.40
      */
     private static function script(): string
     {
@@ -72,7 +72,7 @@ class ApiBibleKeySavedFlagTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.40
      */
     #[TestDox('unmasked, the key input carries the stored key as before')]
     public function testUnmaskedInputIsUnchanged(): void
@@ -104,7 +104,7 @@ class ApiBibleKeySavedFlagTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.40
      */
     #[TestDox('masked, the key input withholds the stored key and offers a Clear tick')]
     public function testMaskedInputWithholdsTheKey(): void
@@ -129,7 +129,7 @@ class ApiBibleKeySavedFlagTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.40
      */
     #[TestDox('renderScriptureTab() masks only when asked to')]
     public function testMaskingIsOptIn(): void
@@ -150,7 +150,7 @@ class ApiBibleKeySavedFlagTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.40
      */
     #[TestDox('the config element carries data-api-key-saved from the stored key')]
     public function testConfigElementCarriesTheFlag(): void
@@ -170,7 +170,7 @@ class ApiBibleKeySavedFlagTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.40
      */
     #[TestDox('the script treats API.Bible as usable when a key is typed or the flag is 1')]
     public function testScriptReadsTypedKeyOrFlag(): void
@@ -193,7 +193,7 @@ class ApiBibleKeySavedFlagTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.40
      */
     #[TestDox('sync sends only a typed key, leaving the server to use the stored key')]
     public function testSyncSendsOnlyATypedKey(): void

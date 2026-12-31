@@ -51,7 +51,7 @@ class ApiKeyField extends PasswordField
      * Suffix of the Clear tick's name, appended to the field's own name.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.40
      */
     public const CLEAR_SUFFIX = '_clear';
 
@@ -99,7 +99,7 @@ class ApiKeyField extends PasswordField
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.40
      */
     public function isMasked(): bool
     {
@@ -114,7 +114,7 @@ class ApiKeyField extends PasswordField
      *
      * @return  array  The layout data.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.40
      */
     #[\Override]
     protected function getLayoutData()
@@ -143,7 +143,7 @@ class ApiKeyField extends PasswordField
      *
      * @return  string  The field input markup.
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.40
      */
     #[\Override]
     protected function getInput()
@@ -180,7 +180,7 @@ class ApiKeyField extends PasswordField
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.40
      */
     private function overriddenBySubclass(string $method): bool
     {
@@ -192,7 +192,7 @@ class ApiKeyField extends PasswordField
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.40
      */
     private static function loadLanguage(): void
     {
