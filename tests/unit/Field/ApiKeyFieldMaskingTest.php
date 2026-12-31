@@ -25,7 +25,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Renders ApiKeyField masked, unmasked and subclassed.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  1.1.40
  */
 class ApiKeyFieldMaskingTest extends TestCase
 {
@@ -38,7 +38,7 @@ class ApiKeyFieldMaskingTest extends TestCase
      *
      * @return  string  The rendered input
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.40
      */
     private static function render(ApiKeyField $field, string $xml, string $value): string
     {
@@ -52,7 +52,7 @@ class ApiKeyFieldMaskingTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.40
      */
     #[TestDox('a masked field withholds the stored value and offers a Clear tick')]
     public function testMaskedFieldWithholdsTheValue(): void
@@ -77,7 +77,7 @@ class ApiKeyFieldMaskingTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.40
      */
     #[TestDox('a masked field with nothing stored shows no hint and no Clear tick')]
     public function testMaskedFieldWithNothingStored(): void
@@ -93,7 +93,7 @@ class ApiKeyFieldMaskingTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.40
      */
     #[TestDox('an unmasked field renders the stored value exactly as before')]
     public function testUnmaskedFieldIsUnchanged(): void
@@ -117,7 +117,7 @@ class ApiKeyFieldMaskingTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.40
      */
     #[TestDox('a subclass that masks on its own renders one Clear tick and its own hint')]
     public function testSubclassThatMasksItselfIsLeftAlone(): void
@@ -128,7 +128,7 @@ class ApiKeyFieldMaskingTest extends TestCase
              *
              * @return  array
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.40
              */
             protected function getLayoutData()
             {
@@ -150,7 +150,7 @@ class ApiKeyFieldMaskingTest extends TestCase
              *
              * @return  string
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.40
              */
             protected function getInput()
             {
@@ -177,7 +177,7 @@ class ApiKeyFieldMaskingTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.40
      */
     #[TestDox('the field under test is loaded from this checkout')]
     public function testLoadsThisCheckoutsField(): void

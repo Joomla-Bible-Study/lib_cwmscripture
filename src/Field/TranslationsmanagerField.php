@@ -404,7 +404,7 @@ class TranslationsmanagerField extends FormField
      *
      * @return  string  HTML output
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.40
      */
     private static function renderApiBibleKeyInput(string $fieldPrefix, string $apiBibleKey, bool $visible, bool $mask): string
     {
@@ -460,7 +460,7 @@ class TranslationsmanagerField extends FormField
      *
      * @return  string  "1" when a key is stored, otherwise "0"
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.40
      */
     private static function apiKeySavedFlag(string $apiBibleKey): string
     {
