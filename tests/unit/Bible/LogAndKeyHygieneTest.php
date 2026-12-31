@@ -27,7 +27,7 @@ use PHPUnit\Framework\TestCase;
  * host. None of it may forge or flood a log line, and no key may reach a log
  * or follow a redirect.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  1.1.39
  */
 class LogAndKeyHygieneTest extends TestCase
 {
@@ -35,7 +35,7 @@ class LogAndKeyHygieneTest extends TestCase
      * A reference that tries to forge a log entry and to flood the log.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.39
      */
     private const string HOSTILE = "Nope 1:1\r\n2026-01-01 00:00:00 ERROR forged entry\x00";
 
@@ -44,7 +44,7 @@ class LogAndKeyHygieneTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     protected function setUp(): void
     {
@@ -59,7 +59,7 @@ class LogAndKeyHygieneTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     protected function tearDown(): void
     {
@@ -71,7 +71,7 @@ class LogAndKeyHygieneTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     private function assertLogIsClean(): void
     {
@@ -91,7 +91,7 @@ class LogAndKeyHygieneTest extends TestCase
      *
      * @return  object
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     private static function response(int $code, string $body = ''): object
     {
@@ -102,7 +102,7 @@ class LogAndKeyHygieneTest extends TestCase
              * @param   int     $code  Status
              * @param   string  $body  Body
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             public function __construct(private int $code, private string $body)
             {
@@ -113,7 +113,7 @@ class LogAndKeyHygieneTest extends TestCase
              *
              * @return  int
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             public function getStatusCode(): int
             {
@@ -125,7 +125,7 @@ class LogAndKeyHygieneTest extends TestCase
              *
              * @return  string
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             public function getBody(): string
             {
@@ -139,7 +139,7 @@ class LogAndKeyHygieneTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[TestDox('⚠️ a hostile reference forges and floods no log line in any provider')]
     public function testHostileReferenceCannotForgeALogLine(): void
@@ -153,7 +153,7 @@ class LogAndKeyHygieneTest extends TestCase
              *
              * @param   FakeCacheDatabase  $db  The fake database
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             public function __construct(private FakeCacheDatabase $db)
             {
@@ -164,7 +164,7 @@ class LogAndKeyHygieneTest extends TestCase
              *
              * @return  DatabaseInterface
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             protected function getDatabase(): DatabaseInterface
             {
@@ -178,7 +178,7 @@ class LogAndKeyHygieneTest extends TestCase
              *
              * @param   FakeCacheDatabase  $db  The fake database
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             public function __construct(private FakeCacheDatabase $db)
             {
@@ -190,7 +190,7 @@ class LogAndKeyHygieneTest extends TestCase
              *
              * @return  DatabaseInterface
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             protected function getDatabase(): DatabaseInterface
             {
@@ -203,7 +203,7 @@ class LogAndKeyHygieneTest extends TestCase
              *
              * @param   FakeCacheDatabase  $db  The fake database
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             public function __construct(private FakeCacheDatabase $db)
             {
@@ -215,7 +215,7 @@ class LogAndKeyHygieneTest extends TestCase
              *
              * @return  DatabaseInterface
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             protected function getDatabase(): DatabaseInterface
             {
@@ -235,7 +235,7 @@ class LogAndKeyHygieneTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[TestDox('GetBible log lines about a hostile reference are one short line')]
     public function testGetBibleLogLines(): void
@@ -250,7 +250,7 @@ class LogAndKeyHygieneTest extends TestCase
              *
              * @return  BiblePassageResult|null
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             protected function readCache(string $provider, string $translation, string $reference): ?BiblePassageResult
             {
@@ -265,7 +265,7 @@ class LogAndKeyHygieneTest extends TestCase
              *
              * @return  string|null
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             protected function httpGet(string $url, int $timeout = 10): ?string
             {
@@ -283,7 +283,7 @@ class LogAndKeyHygieneTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[TestDox('⚠️ the lookup log line for a failing provider is clean and holds no key')]
     public function testLookupLogLineIsCleanAndRedacted(): void
@@ -315,7 +315,7 @@ class LogAndKeyHygieneTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[TestDox('⚠️ a Bible Brain transport error that quotes the key is logged without it')]
     public function testBibleBrainTransportErrorIsRedacted(): void
@@ -332,7 +332,7 @@ class LogAndKeyHygieneTest extends TestCase
              *
              * @return  void
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             protected function pause(int $seconds): void
             {
@@ -345,7 +345,7 @@ class LogAndKeyHygieneTest extends TestCase
              *
              * @return  string|null
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             public function get(string $url): ?string
             {
@@ -368,7 +368,7 @@ class LogAndKeyHygieneTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[TestDox('an API.Bible transport error is logged without the key')]
     public function testApiBibleTransportErrorIsRedacted(): void
@@ -385,7 +385,7 @@ class LogAndKeyHygieneTest extends TestCase
              *
              * @return  string|null
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             public function get(string $url): ?string
             {
@@ -405,7 +405,7 @@ class LogAndKeyHygieneTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[TestDox('⚠️ requests that carry a key turn redirects off; GetBible keeps them')]
     public function testCredentialedRequestsDoNotFollowRedirects(): void
@@ -420,7 +420,7 @@ class LogAndKeyHygieneTest extends TestCase
              *
              * @return  string|null
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             public function get(string $url): ?string
             {
@@ -434,7 +434,7 @@ class LogAndKeyHygieneTest extends TestCase
              *
              * @return  string|null
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             public function ping(string $url): ?string
             {
@@ -449,7 +449,7 @@ class LogAndKeyHygieneTest extends TestCase
              *
              * @return  string|null
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             public function get(string $url): ?string
             {
@@ -464,7 +464,7 @@ class LogAndKeyHygieneTest extends TestCase
              *
              * @return  string|null
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             public function get(string $url): ?string
             {
@@ -489,7 +489,7 @@ class LogAndKeyHygieneTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[TestDox('a redirect that is not followed fails at once, without retries or its Location')]
     public function testUnfollowedRedirectFailsAtOnce(): void
@@ -509,7 +509,7 @@ class LogAndKeyHygieneTest extends TestCase
              *
              * @return  string|null
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             public function get(string $url): ?string
             {
@@ -523,7 +523,7 @@ class LogAndKeyHygieneTest extends TestCase
              *
              * @return  void
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             protected function pause(int $seconds): void
             {
@@ -542,7 +542,7 @@ class LogAndKeyHygieneTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     public function testManagerErrorRepliesAreRedacted(): void
     {

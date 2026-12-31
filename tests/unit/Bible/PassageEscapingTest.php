@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
  * Every consumer prints a passage's text as it is, so no provider's text may
  * reach a result unescaped, fresh or from the cache.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  1.1.39
  */
 class PassageEscapingTest extends TestCase
 {
@@ -29,7 +29,7 @@ class PassageEscapingTest extends TestCase
      * Text that is markup if printed raw.
      *
      * @var    string
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.39
      */
     private const string HOSTILE = 'Tom & Jerry <script>alert(1)</script> <sup>2</sup> "q"';
 
@@ -45,7 +45,7 @@ class PassageEscapingTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     public static function store(FakeCacheDatabase $db, string $text, string $copy): void
     {
@@ -61,7 +61,7 @@ class PassageEscapingTest extends TestCase
      *
      * @return  GetBibleProvider
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     private static function getBible(FakeCacheDatabase $db, string $url, string $body): GetBibleProvider
     {
@@ -73,7 +73,7 @@ class PassageEscapingTest extends TestCase
              * @param   string             $url   The URL answered
              * @param   string             $body  The body answered
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             public function __construct(private FakeCacheDatabase $db, private string $url, private string $body)
             {
@@ -84,7 +84,7 @@ class PassageEscapingTest extends TestCase
              *
              * @return  DatabaseInterface
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             protected function getDatabase(): DatabaseInterface
             {
@@ -99,7 +99,7 @@ class PassageEscapingTest extends TestCase
              *
              * @return  string|null
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             protected function httpGet(string $url, int $timeout = 10): ?string
             {
@@ -117,7 +117,7 @@ class PassageEscapingTest extends TestCase
              *
              * @return  void
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             protected function writeCache(
                 string $provider,
@@ -136,7 +136,7 @@ class PassageEscapingTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[TestDox('GetBible text is escaped, and a cached copy is the same HTML and still flagged HTML')]
     public function testGetBibleRoundTrip(): void
@@ -162,7 +162,7 @@ class PassageEscapingTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[TestDox('⚠️ API.Bible text is escaped fresh and from the cache, and not twice')]
     public function testApiBibleRoundTrip(): void
@@ -179,7 +179,7 @@ class PassageEscapingTest extends TestCase
              * @param   FakeCacheDatabase  $db    The fake database
              * @param   string             $body  The body answered
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             public function __construct(private FakeCacheDatabase $db, private string $body)
             {
@@ -191,7 +191,7 @@ class PassageEscapingTest extends TestCase
              *
              * @return  DatabaseInterface
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             protected function getDatabase(): DatabaseInterface
             {
@@ -205,7 +205,7 @@ class PassageEscapingTest extends TestCase
              *
              * @return  string|null
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             protected function getBibleId(string $abbreviation): ?string
             {
@@ -220,7 +220,7 @@ class PassageEscapingTest extends TestCase
              *
              * @return  string|null
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             protected function httpGetWithApiKey(string $url, int $timeout = 15): ?string
             {
@@ -238,7 +238,7 @@ class PassageEscapingTest extends TestCase
              *
              * @return  void
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             protected function writeCache(
                 string $provider,
@@ -277,7 +277,7 @@ class PassageEscapingTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[TestDox('⚠️ Bible Brain text and verse numbers are escaped fresh and from the cache')]
     public function testBibleBrainRoundTrip(): void
@@ -289,7 +289,7 @@ class PassageEscapingTest extends TestCase
              *
              * @param   FakeCacheDatabase  $db  The fake database
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             public function __construct(private FakeCacheDatabase $db)
             {
@@ -301,7 +301,7 @@ class PassageEscapingTest extends TestCase
              *
              * @return  DatabaseInterface
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             protected function getDatabase(): DatabaseInterface
             {
@@ -317,7 +317,7 @@ class PassageEscapingTest extends TestCase
              *
              * @return  array<string, mixed>|null
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             protected function requestVerses(array $parsed, string $reference, string $translation): ?array
             {
@@ -341,7 +341,7 @@ class PassageEscapingTest extends TestCase
              *
              * @return  void
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             protected function writeCache(
                 string $provider,
@@ -368,7 +368,7 @@ class PassageEscapingTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[TestDox('⚠️ local verses are allow-listed at render time: <sup> and plain text only')]
     public function testLocalVersesAreSanitised(): void
@@ -385,7 +385,7 @@ class PassageEscapingTest extends TestCase
              *
              * @param   FakeCacheDatabase  $db  The fake database
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             public function __construct(private FakeCacheDatabase $db)
             {
@@ -396,7 +396,7 @@ class PassageEscapingTest extends TestCase
              *
              * @return  DatabaseInterface
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             protected function getDatabase(): DatabaseInterface
             {

@@ -277,7 +277,7 @@ final class TranslationCatalog
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     public static function hasRow(string $version, array $rows): bool
     {
@@ -305,7 +305,7 @@ final class TranslationCatalog
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     public static function offers(string $version, string $default, array $rows): bool
     {

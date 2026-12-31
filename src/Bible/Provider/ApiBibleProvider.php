@@ -108,7 +108,7 @@ class ApiBibleProvider extends AbstractBibleProvider
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[\Override]
     protected function cacheHoldsHtml(): bool
@@ -121,7 +121,7 @@ class ApiBibleProvider extends AbstractBibleProvider
      *
      * @return  list<string>
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[\Override]
     protected function logSecrets(): array

@@ -27,7 +27,7 @@ final class AdminScriptsTransportTest extends TestCase
      *
      * @return  array<string, array{0: string}>
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     public static function builds(): array
     {
@@ -45,7 +45,7 @@ final class AdminScriptsTransportTest extends TestCase
      *
      * @return  string
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     private static function script(string $pattern, string $name): string
     {
@@ -59,7 +59,7 @@ final class AdminScriptsTransportTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[DataProvider('builds')]
     #[TestDox('Only getStatus and getTranslations carry the token in the URL ($_dataName)')]
@@ -86,7 +86,7 @@ final class AdminScriptsTransportTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[DataProvider('builds')]
     #[TestDox('Every changing action is sent by POST ($_dataName)')]
@@ -121,7 +121,7 @@ final class AdminScriptsTransportTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     #[DataProvider('builds')]
     #[TestDox('The API key is sent in the POST body, never the URL ($_dataName)')]

@@ -16,7 +16,7 @@ use Joomla\Database\DatabaseInterface;
  * The query builder accepts any chain; `$row` is what loadObject() returns,
  * `$rows` what loadObjectList() returns and `$value` what loadResult() returns.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  1.1.39
  */
 final class FakeCacheDatabase implements DatabaseInterface
 {
@@ -24,7 +24,7 @@ final class FakeCacheDatabase implements DatabaseInterface
      * The row loadObject() returns.
      *
      * @var    object|null
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.39
      */
     public ?object $row = null;
 
@@ -32,7 +32,7 @@ final class FakeCacheDatabase implements DatabaseInterface
      * The rows loadObjectList() returns.
      *
      * @var    list<object>
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.39
      */
     public array $rows = [];
 
@@ -40,7 +40,7 @@ final class FakeCacheDatabase implements DatabaseInterface
      * The value loadResult() returns.
      *
      * @var    mixed
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.39
      */
     public mixed $value = '';
 
@@ -51,7 +51,7 @@ final class FakeCacheDatabase implements DatabaseInterface
      *
      * @return  object
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     public function getQuery($new = false)
     {
@@ -63,7 +63,7 @@ final class FakeCacheDatabase implements DatabaseInterface
      *
      * @return  object
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     public function createQuery()
     {
@@ -76,7 +76,7 @@ final class FakeCacheDatabase implements DatabaseInterface
              *
              * @return  $this
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.39
              */
             public function __call(string $name, array $arguments)
             {
@@ -93,7 +93,7 @@ final class FakeCacheDatabase implements DatabaseInterface
      *
      * @return  mixed
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     public function quoteName($name, $as = null)
     {
@@ -107,7 +107,7 @@ final class FakeCacheDatabase implements DatabaseInterface
      *
      * @return  string
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     public function quote($text): string
     {
@@ -123,7 +123,7 @@ final class FakeCacheDatabase implements DatabaseInterface
      *
      * @return  $this
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     public function setQuery($query, $offset = 0, $limit = 0)
     {
@@ -138,7 +138,7 @@ final class FakeCacheDatabase implements DatabaseInterface
      *
      * @return  list<object>
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     public function loadObjectList($key = '', $class = 'stdClass')
     {
@@ -150,7 +150,7 @@ final class FakeCacheDatabase implements DatabaseInterface
      *
      * @return  object|null
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     public function loadObject()
     {
@@ -162,7 +162,7 @@ final class FakeCacheDatabase implements DatabaseInterface
      *
      * @return  mixed
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.39
      */
     public function loadResult()
     {
