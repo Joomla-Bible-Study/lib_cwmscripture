@@ -20,6 +20,26 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 1.1.39                                                   -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>lib_cwmscripture</element>
+        <type>library</type>
+        <version>1.1.39</version>
+        <date>2026-12-31</date>
+        <security>
+            <item>Passage lookups answer only versions the site serves, and failed lookups are not cached.</item>
+            <item>Text from API.Bible and Bible Brain is escaped before it is shown.</item>
+            <item>The translations manager sends the API.Bible key and its token in the request body, not the URL.</item>
+            <item>Provider keys are removed from logged and returned errors, and keyed requests no longer follow redirects.</item>
+            <item>Log lines keep visitor-supplied references and versions on one short line.</item>
+        </security>
+        <fix>
+            <item>The tooltip shows a translation copyright as plain text.</item>
+        </fix>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 1.1.38                                                   -->
     <!-- ============================================================ -->
     <changelog>
