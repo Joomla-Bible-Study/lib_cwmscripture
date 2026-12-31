@@ -20,6 +20,20 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 1.1.40                                                   -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>lib_cwmscripture</element>
+        <type>library</type>
+        <version>1.1.40</version>
+        <date>2026-12-31</date>
+        <addition>
+            <item>ApiKeyField can hide a saved key with masked="true", showing a hint and a Clear saved value tick instead of the key.</item>
+            <item>The Scripture tab can hide the API.Bible key, and the translations manager still offers API.Bible translations while a key is saved.</item>
+        </addition>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 1.1.39                                                   -->
     <!-- ============================================================ -->
     <changelog>
