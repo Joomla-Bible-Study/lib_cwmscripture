@@ -16,6 +16,7 @@ use CWM\Library\Scripture\Bible\AudioPassageResult;
 use CWM\Library\Scripture\Bible\AudioProviderInterface;
 use CWM\Library\Scripture\Bible\BiblePassageResult;
 use CWM\Library\Scripture\Book\BookCodes;
+use CWM\Library\Scripture\Helper\SafeText;
 use CWM\Library\Scripture\Helper\ScriptureHelper;
 use CWM\Library\Scripture\Helper\ScriptureReference;
 use Joomla\CMS\Log\Log;
@@ -86,6 +87,49 @@ class BibleBrainProvider extends AbstractBibleProvider implements AudioProviderI
     private string $apiKey;
 
     /**
+     * Bible Brain's text is plain text, stored as it came.
+     *
+     * @return  bool
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[\Override]
+    protected function cacheHoldsHtml(): bool
+    {
+        return false;
+    }
+
+    /**
+     * The API key, so no log line can carry it.
+     *
+     * @return  list<string>
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[\Override]
+    protected function logSecrets(): array
+    {
+        return [$this->apiKey];
+    }
+
+    /**
+     * The key travels in the query string of every request, so a redirect must
+     * not be followed: it would carry the key to whatever host it names.
+     *
+     * Nothing in this repository says the API accepts the key in a header, so
+     * it stays in the query and the logs are redacted instead.
+     *
+     * @return  array<string, mixed>
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[\Override]
+    protected function httpOptions(): array
+    {
+        return ['follow_location' => false];
+    }
+
+    /**
      * Constructor.
      *
      * @param   string  $apiKey  Bible Brain API key
@@ -135,16 +179,22 @@ class BibleBrainProvider extends AbstractBibleProvider implements AudioProviderI
             );
         }
 
-        $cached = $this->readCache('biblebrain', $translation, $reference);
+        // One row per passage, however the caller spelled it.
+        $cacheKey = self::cacheKeyFor($reference);
+        $cached   = $this->readCache('biblebrain', $translation, $cacheKey);
 
         if ($cached) {
-            return $cached;
+            return $this->relabel($this->htmlFromPlain($cached), $reference);
         }
 
         $parsed = $this->parseReference($reference);
 
         if ($parsed === null) {
-            Log::add('BibleBrain: Failed to parse reference "' . $reference . '"', Log::WARNING, 'cwmscripture.bible');
+            Log::add(
+                'BibleBrain: Failed to parse reference "' . SafeText::forLog($reference) . '"',
+                Log::WARNING,
+                'cwmscripture.bible'
+            );
 
             return new BiblePassageResult(
                 reference: $reference,
@@ -152,7 +202,8 @@ class BibleBrainProvider extends AbstractBibleProvider implements AudioProviderI
             );
         }
 
-        return $this->fetchParsed($parsed, $reference, $translation);
+        // The formatted reference is the cache key; the caller's own spelling stays the label.
+        return $this->relabel($this->fetchParsed($parsed, $cacheKey, $translation), $reference);
     }
 
     /**
@@ -191,7 +242,7 @@ class BibleBrainProvider extends AbstractBibleProvider implements AudioProviderI
         $cached = $this->readCache('biblebrain', $translation, $reference);
 
         if ($cached) {
-            return $cached;
+            return $this->htmlFromPlain($cached);
         }
 
         $code = BookCodes::forProclaim($ref->booknumber);
@@ -249,14 +300,22 @@ class BibleBrainProvider extends AbstractBibleProvider implements AudioProviderI
         $text      = $this->assembleVerseText($response['verses']);
         $copyright = $this->extractCopyright($response['data']);
 
+        // Verses whose text is all empty assemble to nothing. That is a failed
+        // lookup, and caching it would serve an empty passage until it expires.
+        if ($text === '') {
+            return new BiblePassageResult(reference: $reference, translation: $translation);
+        }
+
+        // The cache keeps the plain text. The result is HTML, because every
+        // consumer prints a passage's text as it is.
         $this->writeCache('biblebrain', $translation, $reference, $text, $copyright);
 
         return new BiblePassageResult(
-            text: $text,
+            text: SafeText::plainToHtml($text),
             reference: $reference,
             translation: $translation,
             copyright: $copyright,
-            isHtml: false
+            isHtml: true
         );
     }
 
@@ -280,7 +339,8 @@ class BibleBrainProvider extends AbstractBibleProvider implements AudioProviderI
 
         if (empty($filesetId)) {
             Log::add(
-                'BibleBrain: No text fileset for translation "' . $translation . '" (Bible ID: ' . $bibleId . ')',
+                'BibleBrain: No text fileset for translation "' . SafeText::forLog($translation)
+                    . '" (Bible ID: ' . SafeText::forLog($bibleId) . ')',
                 Log::WARNING,
                 'cwmscripture.bible'
             );
@@ -309,7 +369,11 @@ class BibleBrainProvider extends AbstractBibleProvider implements AudioProviderI
         try {
             $data = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
         } catch (\JsonException) {
-            Log::add('BibleBrain: Invalid JSON response for "' . $reference . '"', Log::ERROR, 'cwmscripture.bible');
+            Log::add(
+                'BibleBrain: Invalid JSON response for "' . SafeText::forLog($reference) . '"',
+                Log::ERROR,
+                'cwmscripture.bible'
+            );
 
             return null;
         }
@@ -349,7 +413,7 @@ class BibleBrainProvider extends AbstractBibleProvider implements AudioProviderI
 
         if ($count > self::MAX_CHAPTERS) {
             Log::add(
-                'BibleBrain: "' . $reference . '" spans more than ' . self::MAX_CHAPTERS . ' chapters; not fetched',
+                'BibleBrain: "' . SafeText::forLog($reference) . '" spans more than ' . self::MAX_CHAPTERS . ' chapters; not fetched',
                 Log::WARNING,
                 'cwmscripture.bible'
             );
@@ -398,11 +462,11 @@ class BibleBrainProvider extends AbstractBibleProvider implements AudioProviderI
         $this->writeCache('biblebrain', $translation, $reference, $text, $copyright);
 
         return new BiblePassageResult(
-            text: $text,
+            text: SafeText::plainToHtml($text),
             reference: $reference,
             translation: $translation,
             copyright: $copyright,
-            isHtml: false
+            isHtml: true
         );
     }
 
@@ -427,7 +491,8 @@ class BibleBrainProvider extends AbstractBibleProvider implements AudioProviderI
 
         if (empty($filesetId)) {
             Log::add(
-                'BibleBrain: No audio fileset for "' . $translation . '" (Bible ID: ' . $bibleId . ')',
+                'BibleBrain: No audio fileset for "' . SafeText::forLog($translation)
+                    . '" (Bible ID: ' . SafeText::forLog($bibleId) . ')',
                 Log::WARNING,
                 'cwmscripture.bible'
             );
@@ -456,7 +521,11 @@ class BibleBrainProvider extends AbstractBibleProvider implements AudioProviderI
         try {
             $data = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
         } catch (\JsonException) {
-            Log::add('BibleBrain: Invalid JSON for audio ' . $book . ' ' . $chapter, Log::ERROR, 'cwmscripture.bible');
+            Log::add(
+                'BibleBrain: Invalid JSON for audio ' . SafeText::forLog($book) . ' ' . $chapter,
+                Log::ERROR,
+                'cwmscripture.bible'
+            );
 
             return new AudioPassageResult(
                 book: $book,

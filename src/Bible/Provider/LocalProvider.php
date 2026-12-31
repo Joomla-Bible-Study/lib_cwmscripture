@@ -14,6 +14,7 @@ namespace CWM\Library\Scripture\Bible\Provider;
 use CWM\Library\Scripture\Bible\AbstractBibleProvider;
 use CWM\Library\Scripture\Bible\BiblePassageResult;
 use CWM\Library\Scripture\Book\BookCodes;
+use CWM\Library\Scripture\Helper\SafeText;
 use CWM\Library\Scripture\Helper\ScriptureHelper;
 use CWM\Library\Scripture\Helper\ScriptureReference;
 use Joomla\CMS\Log\Log;
@@ -63,7 +64,7 @@ class LocalProvider extends AbstractBibleProvider
         $parsed = $this->parseReference($reference);
 
         if (!$parsed) {
-            Log::add('Local: Failed to parse reference "' . $reference . '"', Log::WARNING, 'cwmscripture.bible');
+            Log::add('Local: Failed to parse reference "' . SafeText::forLog($reference) . '"', Log::WARNING, 'cwmscripture.bible');
 
             return new BiblePassageResult(
                 reference: $reference,
@@ -198,7 +199,11 @@ class LocalProvider extends AbstractBibleProvider
         $verses = $db->loadObjectList();
 
         if (empty($verses)) {
-            Log::add('Local: No verses found for "' . $reference . '" (' . $translation . ')', Log::WARNING, 'cwmscripture.bible');
+            Log::add(
+                'Local: No verses found for "' . SafeText::forLog($reference) . '" (' . SafeText::forLog($translation) . ')',
+                Log::WARNING,
+                'cwmscripture.bible'
+            );
 
             return new BiblePassageResult(
                 reference: $reference,
@@ -218,7 +223,9 @@ class LocalProvider extends AbstractBibleProvider
                 }
             }
 
-            $text .= '<sup>' . $verse->verse . '</sup>' . $verse->text . ' ';
+            // Imported text is kept as the source sent it, so what reaches the page is
+            // decided here: plain text and the verse number's <sup>, nothing else.
+            $text .= '<sup>' . (int) $verse->verse . '</sup>' . SafeText::supOnly((string) $verse->text) . ' ';
         }
 
         $copyright = $this->getTranslationCopyright($translation);

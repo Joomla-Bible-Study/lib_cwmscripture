@@ -12,6 +12,7 @@
 namespace CWM\Library\Scripture\Bible;
 
 use CWM\Library\Scripture\Book\BookCodes;
+use CWM\Library\Scripture\Helper\SafeText;
 use CWM\Library\Scripture\Helper\ScriptureHelper;
 use CWM\Library\Scripture\Helper\ScriptureReference;
 use Joomla\CMS\Factory;
@@ -470,8 +471,140 @@ abstract class AbstractBibleProvider implements BibleProviderInterface
             reference: $reference,
             translation: $translation,
             copyright: $row->copyright ?? '',
-            isHtml: false
+            isHtml: $this->cacheHoldsHtml()
         );
+    }
+
+    /**
+     * Whether the text this provider keeps in the cache is already HTML.
+     *
+     * GetBible's is: its verses are escaped before they are written. A provider
+     * that caches plain text, as API.Bible and Bible Brain do, overrides this to
+     * return false and runs what readCache() returns through htmlFromPlain(), so
+     * a row written before the escaping existed is escaped on its way out too.
+     *
+     * @return  bool
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function cacheHoldsHtml(): bool
+    {
+        return true;
+    }
+
+    /**
+     * A plain-text result as an HTML one.
+     *
+     * Every consumer puts a passage's text into the page as it is, so text a
+     * provider sends as plain text is escaped here, once, where the result is
+     * built. The same applies to a result read back from the cache, which keeps
+     * the plain text.
+     *
+     * @param   BiblePassageResult  $result  A result whose text is plain text
+     *
+     * @return  BiblePassageResult  A copy whose text is escaped HTML
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function htmlFromPlain(BiblePassageResult $result): BiblePassageResult
+    {
+        $html            = new BiblePassageResult(
+            text: SafeText::plainToHtml($result->text),
+            reference: $result->reference,
+            translation: $result->translation,
+            copyright: $result->copyright,
+            isHtml: true
+        );
+        $html->creditName = $result->creditName;
+        $html->creditUrl  = $result->creditUrl;
+
+        return $html;
+    }
+
+    /**
+     * A copy of a result labelled with the caller's reference.
+     *
+     * A cached result carries the key it was stored under, which is the
+     * formatted reference, not the string the caller typed.
+     *
+     * @param   BiblePassageResult  $result     The result
+     * @param   string              $reference  The reference to show
+     *
+     * @return  BiblePassageResult
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function relabel(BiblePassageResult $result, string $reference): BiblePassageResult
+    {
+        $copy            = new BiblePassageResult(
+            text: $result->text,
+            reference: $reference,
+            translation: $result->translation,
+            copyright: $result->copyright,
+            isHtml: $result->isHtml
+        );
+        $copy->creditName = $result->creditName;
+        $copy->creditUrl  = $result->creditUrl;
+
+        return $copy;
+    }
+
+    /**
+     * The key a passage is cached under: the formatted reference when the
+     * string parses, so "john 3:16", "John  3:16" and "Jn 3:16" share one row
+     * instead of each adding their own. A string that doesn't parse keeps its
+     * own key.
+     *
+     * @param   string  $reference  The reference as the caller wrote it
+     *
+     * @return  string
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected static function cacheKeyFor(string $reference): string
+    {
+        $ref = ScriptureHelper::parseReference($reference);
+
+        if ($ref === null || $ref->booknumber < 1) {
+            return $reference;
+        }
+
+        $formatted = ScriptureHelper::formatReference(
+            $ref->booknumber,
+            $ref->chapterBegin,
+            $ref->verseBegin,
+            $ref->chapterEnd,
+            $ref->verseEnd
+        );
+
+        return $formatted !== '' ? $formatted : $reference;
+    }
+
+    /**
+     * Secrets this provider sends, so a log line can never carry one.
+     *
+     * @return  list<string>
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function logSecrets(): array
+    {
+        return [];
+    }
+
+    /**
+     * Options for the HTTP client httpGet() uses.
+     *
+     * A provider that sends a credential overrides this to turn redirects off,
+     * so a redirect cannot carry the key to another host.
+     *
+     * @return  array<string, mixed>
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function httpOptions(): array
+    {
+        return [];
     }
 
     /**
@@ -543,6 +676,20 @@ abstract class AbstractBibleProvider implements BibleProviderInterface
     }
 
     /**
+     * Wait between two attempts of a request.
+     *
+     * @param   int  $seconds  How long
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function pause(int $seconds): void
+    {
+        sleep($seconds);
+    }
+
+    /**
      * Perform an HTTP GET request with retry and backoff.
      *
      * Retries on transient errors (429, 503, timeouts, HTML gatekeeper pages).
@@ -559,8 +706,8 @@ abstract class AbstractBibleProvider implements BibleProviderInterface
     {
         $this->lastErrorTransient = false;
         $factory                  = new HttpFactory();
-        $http                     = $factory->getHttp();
-        $host                     = strtok($url, '?');
+        $http                     = $factory->getHttp($this->httpOptions());
+        $host                     = SafeText::forLog((string) strtok($url, '?'));
 
         for ($attempt = 1; $attempt <= self::HTTP_MAX_RETRIES; $attempt++) {
             if ($attempt > 1) {
@@ -570,13 +717,17 @@ abstract class AbstractBibleProvider implements BibleProviderInterface
                     Log::WARNING,
                     'cwmscripture.bible'
                 );
-                sleep($delay);
+                $this->pause($delay);
             }
 
             try {
                 $response = $http->get($url, [], $timeout);
             } catch (\Exception $e) {
-                Log::add('HTTP request failed (attempt ' . $attempt . '): ' . $e->getMessage(), Log::WARNING, 'cwmscripture.bible');
+                Log::add(
+                    'HTTP request failed (attempt ' . $attempt . '): ' . SafeText::exception($e, $this->logSecrets()),
+                    Log::WARNING,
+                    'cwmscripture.bible'
+                );
                 $this->lastErrorTransient = true;
 
                 continue;
@@ -587,6 +738,15 @@ abstract class AbstractBibleProvider implements BibleProviderInterface
 
             if (\in_array($code, [400, 404], true)) {
                 Log::add('HTTP ' . $code . ' from ' . $host . ' (not retryable)', Log::WARNING, 'cwmscripture.bible');
+                $this->lastErrorTransient = false;
+
+                return null;
+            }
+
+            // A redirect isn't followed when httpOptions() turns that off. Retrying
+            // it would only wait and ask again, and its Location is never logged.
+            if ($code >= 300 && $code < 400) {
+                Log::add('HTTP ' . $code . ' redirect from ' . $host . ' (not followed)', Log::WARNING, 'cwmscripture.bible');
                 $this->lastErrorTransient = false;
 
                 return null;

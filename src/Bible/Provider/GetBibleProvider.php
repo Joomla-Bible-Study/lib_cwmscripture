@@ -14,6 +14,7 @@ namespace CWM\Library\Scripture\Bible\Provider;
 use CWM\Library\Scripture\Bible\AbstractBibleProvider;
 use CWM\Library\Scripture\Bible\BiblePassageResult;
 use CWM\Library\Scripture\Book\BookCodes;
+use CWM\Library\Scripture\Helper\SafeText;
 use CWM\Library\Scripture\Helper\ScriptureHelper;
 use CWM\Library\Scripture\Helper\ScriptureReference;
 use Joomla\CMS\Log\Log;
@@ -159,10 +160,13 @@ class GetBibleProvider extends AbstractBibleProvider
             );
         }
 
-        $cached = $this->readCache('getbible', $translation, $reference);
+        // One row per passage, however the caller spelled it: a visitor can
+        // otherwise add a cache row with every new spelling of the same verse.
+        $cacheKey = self::cacheKeyFor($reference);
+        $cached   = $this->readCache('getbible', $translation, $cacheKey);
 
         if ($cached) {
-            return $cached;
+            return $this->relabel($cached, $reference);
         }
 
         $apiRef = self::anglicizeBookName(str_replace('+', ' ', $reference));
@@ -180,7 +184,7 @@ class GetBibleProvider extends AbstractBibleProvider
             $apiRef
         );
 
-        return $this->fetchByApiRef($apiRef, $reference, $translation);
+        return $this->fetchByApiRef($apiRef, $reference, $translation, $cacheKey);
     }
 
     /**
@@ -346,7 +350,7 @@ class GetBibleProvider extends AbstractBibleProvider
 
         if ($count > self::MAX_CHAPTERS) {
             Log::add(
-                'GetBible: "' . $reference . '" spans more than ' . self::MAX_CHAPTERS . ' chapters; not fetched',
+                'GetBible: "' . SafeText::forLog($reference) . '" spans more than ' . self::MAX_CHAPTERS . ' chapters; not fetched',
                 Log::WARNING,
                 'cwmscripture.bible'
             );
@@ -419,7 +423,7 @@ class GetBibleProvider extends AbstractBibleProvider
 
         if ($body === null || self::isHtmlResponse($body)) {
             Log::add(
-                'GetBible: no chapter data for book ' . $book . ' chapter ' . $chapter . ' (' . $translation . ')',
+                'GetBible: no chapter data for book ' . $book . ' chapter ' . $chapter . ' (' . SafeText::forLog($translation) . ')',
                 Log::WARNING,
                 'cwmscripture.bible'
             );
@@ -435,7 +439,7 @@ class GetBibleProvider extends AbstractBibleProvider
 
         if (!\is_array($data) || !isset($data['verses']) || !\is_array($data['verses'])) {
             Log::add(
-                'GetBible: invalid chapter JSON for book ' . $book . ' chapter ' . $chapter . ' (' . $translation . ')',
+                'GetBible: invalid chapter JSON for book ' . $book . ' chapter ' . $chapter . ' (' . SafeText::forLog($translation) . ')',
                 Log::ERROR,
                 'cwmscripture.bible'
             );
@@ -467,21 +471,32 @@ class GetBibleProvider extends AbstractBibleProvider
      * they arrive at the API reference string.
      *
      * @param   string  $apiRef       Reference with an English book name
-     * @param   string  $reference    Human-readable reference, for cache and display
+     * @param   string  $reference    Human-readable reference, for display
      * @param   string  $translation  Translation abbreviation
+     * @param   string  $cacheKey     The key to cache the passage under; the reference when empty
      *
      * @return  BiblePassageResult
      *
      * @since   1.1.13
      */
-    private function fetchByApiRef(string $apiRef, string $reference, string $translation): BiblePassageResult
-    {
+    private function fetchByApiRef(
+        string $apiRef,
+        string $reference,
+        string $translation,
+        string $cacheKey = ''
+    ): BiblePassageResult {
+        $cacheKey = $cacheKey !== '' ? $cacheKey : $reference;
+
         $encodedRef = str_replace('%3A', ':', rawurlencode($apiRef));
         $url        = self::API_BASE . rawurlencode($translation) . '/' . $encodedRef;
         $body       = $this->httpGet($url, 15);
 
         if ($body === null) {
-            Log::add('GetBible: API returned no data for "' . $apiRef . '" (' . $translation . ')', Log::WARNING, 'cwmscripture.bible');
+            Log::add(
+                'GetBible: API returned no data for "' . SafeText::forLog($apiRef) . '" (' . SafeText::forLog($translation) . ')',
+                Log::WARNING,
+                'cwmscripture.bible'
+            );
 
             return new BiblePassageResult(
                 reference: $reference,
@@ -490,7 +505,11 @@ class GetBibleProvider extends AbstractBibleProvider
         }
 
         if (self::isHtmlResponse($body)) {
-            Log::add('GetBible: HTML gatekeeper response for "' . $apiRef . '" (' . $translation . ')', Log::WARNING, 'cwmscripture.bible');
+            Log::add(
+                'GetBible: HTML gatekeeper response for "' . SafeText::forLog($apiRef) . '" (' . SafeText::forLog($translation) . ')',
+                Log::WARNING,
+                'cwmscripture.bible'
+            );
 
             return new BiblePassageResult(
                 reference: $reference,
@@ -505,7 +524,11 @@ class GetBibleProvider extends AbstractBibleProvider
         }
 
         if (!\is_array($data) || empty($data)) {
-            Log::add('GetBible: Invalid JSON response for "' . $apiRef . '" (' . $translation . ')', Log::ERROR, 'cwmscripture.bible');
+            Log::add(
+                'GetBible: Invalid JSON response for "' . SafeText::forLog($apiRef) . '" (' . SafeText::forLog($translation) . ')',
+                Log::ERROR,
+                'cwmscripture.bible'
+            );
 
             return new BiblePassageResult(
                 reference: $reference,
@@ -548,7 +571,7 @@ class GetBibleProvider extends AbstractBibleProvider
             );
         }
 
-        $this->writeCache('getbible', $translation, $reference, $text, $copyright);
+        $this->writeCache('getbible', $translation, $cacheKey, $text, $copyright);
 
         return new BiblePassageResult(
             text: $text,

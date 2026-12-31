@@ -15,6 +15,7 @@ use CWM\Library\Scripture\Bible\Provider\ApiBibleProvider;
 use CWM\Library\Scripture\Bible\Provider\BibleBrainProvider;
 use CWM\Library\Scripture\Bible\Provider\GetBibleProvider;
 use CWM\Library\Scripture\Bible\Provider\LocalProvider;
+use CWM\Library\Scripture\Helper\SafeText;
 use CWM\Library\Scripture\Helper\ScriptureReference;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Log\Log;
@@ -112,7 +113,7 @@ class BibleProviderFactory
                 return self::getProvider('local');
             }
         } catch (\Throwable $e) {
-            Log::add('DB error checking local verses: ' . $e->getMessage(), Log::ERROR, 'cwmscripture.bible');
+            Log::add('DB error checking local verses: ' . SafeText::exception($e), Log::ERROR, 'cwmscripture.bible');
         }
 
         // Check if biblebrain supports this version
@@ -131,7 +132,7 @@ class BibleProviderFactory
                     return self::getProvider('biblebrain', $bibleBrainKey);
                 }
             } catch (\Throwable $e) {
-                Log::add('DB error checking biblebrain: ' . $e->getMessage(), Log::ERROR, 'cwmscripture.bible');
+                Log::add('DB error checking biblebrain: ' . SafeText::exception($e), Log::ERROR, 'cwmscripture.bible');
             }
         }
 
@@ -151,7 +152,7 @@ class BibleProviderFactory
                     return self::getProvider('api_bible', $apiBibleKey);
                 }
             } catch (\Throwable $e) {
-                Log::add('DB error checking api_bible: ' . $e->getMessage(), Log::ERROR, 'cwmscripture.bible');
+                Log::add('DB error checking api_bible: ' . SafeText::exception($e), Log::ERROR, 'cwmscripture.bible');
             }
         }
 
@@ -171,12 +172,16 @@ class BibleProviderFactory
                     return self::getProvider('getbible');
                 }
             } catch (\Throwable $e) {
-                Log::add('DB error checking getbible: ' . $e->getMessage(), Log::ERROR, 'cwmscripture.bible');
+                Log::add('DB error checking getbible: ' . SafeText::exception($e), Log::ERROR, 'cwmscripture.bible');
             }
         }
 
         // Fallback
-        Log::add('No provider matched "' . $version . '", falling back to ' . ($getbibleEnabled ? 'getbible' : 'local'), Log::WARNING, 'cwmscripture.bible');
+        Log::add(
+            'No provider matched "' . SafeText::forLog($version) . '", falling back to ' . ($getbibleEnabled ? 'getbible' : 'local'),
+            Log::WARNING,
+            'cwmscripture.bible'
+        );
 
         if ($getbibleEnabled) {
             return self::getProvider('getbible');
@@ -200,6 +205,12 @@ class BibleProviderFactory
      * in the default version and in the bundled KJV, and the answer is marked
      * as a fallback.
      *
+     * A version that is neither the default nor in the translation catalog is
+     * never requested from a provider and nothing is cached for it. With
+     * $fallbackToDefault it is still answered from the local verses, marked as
+     * a fallback; without, the result is the empty "unavailable" one, which is
+     * what the content plugin's own check gives.
+     *
      * @param   string                   $reference          Reference string, e.g. "John 3:16"
      * @param   string                   $version            Requested abbreviation
      * @param   Registry                 $params             Scripture settings (provider_*, keys, gdpr_mode, cache_days, default_version)
@@ -217,17 +228,30 @@ class BibleProviderFactory
         ?ScriptureReference $ref = null,
         bool $fallbackToDefault = true
     ): PassageLookup {
-        $candidates = TranslationCatalog::candidates(
-            $version,
-            TranslationCatalog::rows(),
-            TranslationCatalog::servableSources($params)
-        );
+        $default = (string) $params->get('default_version', 'kjv');
+        $default = $default !== '' ? $default : 'kjv';
+        $rows    = TranslationCatalog::rows();
+
+        // The caller may be a visitor. A version the site doesn't offer reaches no
+        // provider and adds no cache row, so a visitor can't spend the site's API
+        // quota or grow the cache by naming versions at random. Only the local
+        // fallbacks below can answer for it. It fails closed: with the catalog
+        // unreadable, only the default is offered.
+        $candidates = [];
+
+        if (TranslationCatalog::offers($version, $default, $rows)) {
+            $candidates = TranslationCatalog::candidates(
+                $version,
+                $rows,
+                TranslationCatalog::servableSources($params),
+                strtolower($version) === strtolower($default) || TranslationCatalog::hasRow($version, $rows)
+            );
+        }
 
         $fallbacks = [];
 
         if ($fallbackToDefault) {
-            $default   = (string) $params->get('default_version', 'kjv');
-            $fallbacks = array_values(array_unique(array_filter([$default !== '' ? $default : 'kjv', 'kjv'])));
+            $fallbacks = array_values(array_unique(array_filter([$default, 'kjv'])));
         }
 
         $cacheTtl = max(0, (int) $params->get('cache_days', 30)) * 86400;
@@ -305,7 +329,8 @@ class BibleProviderFactory
                 }
             } catch (\Throwable $e) {
                 Log::add(
-                    'Lookup of "' . $reference . '" (' . $abbreviation . ') failed: ' . $e->getMessage(),
+                    'Lookup of "' . SafeText::forLog($reference) . '" (' . SafeText::forLog($abbreviation) . ') failed: '
+                        . SafeText::exception($e),
                     Log::WARNING,
                     'cwmscripture.bible'
                 );
@@ -329,7 +354,8 @@ class BibleProviderFactory
                 }
             } catch (\Throwable $e) {
                 Log::add(
-                    'Local fallback for "' . $reference . '" (' . $fallback . ') failed: ' . $e->getMessage(),
+                    'Local fallback for "' . SafeText::forLog($reference) . '" (' . SafeText::forLog($fallback) . ') failed: '
+                        . SafeText::exception($e),
                     Log::WARNING,
                     'cwmscripture.bible'
                 );

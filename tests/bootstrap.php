@@ -54,7 +54,11 @@ if (!class_exists(\Joomla\CMS\Log\Log::class)) {
             public const NOTICE = 32;
             public const INFO = 64;
             public const DEBUG = 128;
-            public static function add(string $message, int $priority = self::INFO, string $category = ""): void {}
+            /** Every message added, so a test can read what the library logged. */
+            public static array $entries = [];
+            public static function add(string $message, int $priority = self::INFO, string $category = ""): void {
+                self::$entries[] = $message;
+            }
             public static function addLogger(array $options, int $priorities = self::ALL, array $categories = []): void {}
         }
     ');
@@ -88,6 +92,34 @@ if (!class_exists(\Joomla\Database\ParameterType::class)) {
             public const LARGE_OBJECT = "large_object";
             public const NULL = "null";
             public const STRING = "string";
+        }
+    ');
+}
+
+// Stub the HTTP client the providers build with HttpFactory::getHttp().
+//
+// A test sets HttpFactory::$responder to a callable(string $url, array $headers)
+// that returns a response object or throws, and reads HttpFactory::$options for
+// what each getHttp() call was given. Nothing here touches the network.
+if (!class_exists(\Joomla\Http\HttpFactory::class)) {
+    eval('
+        namespace Joomla\Http;
+        class Http {
+            public function __construct(private $responder) {}
+            public function get($url, array $headers = [], $timeout = null) {
+                if (HttpFactory::$responder === null) {
+                    throw new \RuntimeException("No HTTP responder set for " . $url);
+                }
+                return (HttpFactory::$responder)($url, $headers);
+            }
+        }
+        class HttpFactory {
+            public static array $options = [];
+            public static $responder = null;
+            public function getHttp($options = [], $adapters = null) {
+                self::$options[] = $options;
+                return new Http(self::$responder);
+            }
         }
     ');
 }
@@ -180,12 +212,20 @@ if (!class_exists(\Joomla\CMS\Form\Field\GroupedlistField::class)) {
 
 // Session::checkToken() answers what a test sets in $tokenValid: true models a
 // request carrying the token the page handed out, which every visitor has.
+// $tokenOnlyIn narrows that to one request method, as Joomla does, since a
+// token in the query string is not one in the POST body. $tokenAsked lists the
+// methods the code under test checked, in order.
 if (!class_exists(\Joomla\CMS\Session\Session::class)) {
     eval('
         namespace Joomla\CMS\Session;
         class Session {
             public static bool $tokenValid = false;
-            public static function checkToken($method = "post"): bool { return self::$tokenValid; }
+            public static ?string $tokenOnlyIn = null;
+            public static array $tokenAsked = [];
+            public static function checkToken($method = "post"): bool {
+                self::$tokenAsked[] = $method;
+                return self::$tokenValid && (self::$tokenOnlyIn === null || self::$tokenOnlyIn === $method);
+            }
         }
     ');
 }

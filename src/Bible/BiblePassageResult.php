@@ -47,7 +47,10 @@ class BiblePassageResult
     public string $translation;
 
     /**
-     * Copyright notice for this translation.
+     * Copyright notice for this translation, as plain text.
+     *
+     * It is never markup: a renderer must escape it, or insert it as a text
+     * node. `ScriptureRenderer::copyrightHtml()` and the scripture scripts do.
      *
      * @var  string
      * @since  1.0.0

@@ -28,6 +28,27 @@ function initBibleTranslations() {
     const baseUrl = config.dataset.ajaxUrl
         || 'index.php?option=com_ajax&plugin=cwmscripture&group=system&format=json&action=';
 
+    /**
+     * POST an action that changes something, with the form token in the body.
+     *
+     * The token and any secret (the API key) stay out of the URL, so they never
+     * reach access logs or browser history, and a link or image cannot fire the
+     * action. Only getStatus and getTranslations, which read, stay on GET.
+     *
+     * @param {string} action   The action name
+     * @param {object} [fields] Extra form fields
+     * @param {object} [opts]   CwmScriptureFetch options (timeout, retries)
+     * @returns {Promise<object>}  Parsed JSON
+     */
+    const postAction = (action, fields = {}, opts = {}) => window.CwmScriptureFetch.fetchJson(
+        `${baseUrl}${action}`,
+        {
+            method: 'POST',
+            body: new URLSearchParams({ [token]: '1', ...fields }),
+        },
+        opts,
+    );
+
     // Escape HTML to prevent XSS when interpolating external data into innerHTML
     const esc = (str) => {
         const el = document.createElement('span');
@@ -201,9 +222,9 @@ function initBibleTranslations() {
      * The server safely returns count=0 when nothing needs removing.
      */
     const cleanupProvider = (source) => {
-        window.CwmScriptureFetch.fetchJson(
-            `${baseUrl}cleanupProvider&${token}=1&source=${encodeURIComponent(source)}`,
-            {},
+        postAction(
+            'cleanupProvider',
+            { source },
             { timeout: 30000, retries: 1 },
         )
             .then((result) => {
@@ -283,11 +304,11 @@ function initBibleTranslations() {
             // Send the live API key so sync works before the form is saved
             const keyInput = document.querySelector('input[name="jform[params][api_bible_api_key]"]');
             const liveKey = keyInput ? keyInput.value.trim() : '';
-            const keyParam = liveKey ? `&api_key=${encodeURIComponent(liveKey)}` : '';
 
-            window.CwmScriptureFetch.fetchJson(
-                `${baseUrl}syncApiBible&${token}=1${keyParam}`,
-                {},
+            // The key goes in the POST body, never the URL
+            postAction(
+                'syncApiBible',
+                liveKey ? { api_key: liveKey } : {},
                 { timeout: 30000, retries: 1 },
             )
                 .then((result) => {
@@ -1081,9 +1102,9 @@ function initBibleTranslations() {
                 this.disabled = true;
                 this.innerHTML = `<span class="spinner-border spinner-border-sm" role="status"></span> ${strings.downloading}`;
 
-                window.CwmScriptureFetch.fetchJson(
-                    `${baseUrl}downloadTranslation&${token}=1&abbreviation=${encodeURIComponent(abbr)}`,
-                    {},
+                postAction(
+                    'downloadTranslation',
+                    { abbreviation: abbr },
                     { timeout: 60000, retries: 1 },
                 )
                     .then((result) => {
@@ -1110,9 +1131,9 @@ function initBibleTranslations() {
                 this.disabled = true;
                 this.innerHTML = `<span class="spinner-border spinner-border-sm" role="status"></span> ${strings.bibleRefreshing}`;
 
-                window.CwmScriptureFetch.fetchJson(
-                    `${baseUrl}downloadTranslation&${token}=1&abbreviation=${encodeURIComponent(abbr)}&force=1`,
-                    {},
+                postAction(
+                    'downloadTranslation',
+                    { abbreviation: abbr, force: '1' },
                     { timeout: 600000, retries: 0 },
                 )
                     .then((result) => {
@@ -1143,9 +1164,9 @@ function initBibleTranslations() {
 
                 this.disabled = true;
 
-                window.CwmScriptureFetch.fetchJson(
-                    `${baseUrl}removeTranslation&${token}=1&abbreviation=${encodeURIComponent(abbr)}`,
-                    {},
+                postAction(
+                    'removeTranslation',
+                    { abbreviation: abbr },
                     { timeout: 30000, retries: 1 },
                 )
                     .then((result) => {
@@ -1231,9 +1252,9 @@ function initBibleTranslations() {
             const abbr = queue[index].abbreviation;
             index += 1;
 
-            window.CwmScriptureFetch.fetchJson(
-                `${baseUrl}downloadTranslation&${token}=1&abbreviation=${encodeURIComponent(abbr)}`,
-                {},
+            postAction(
+                'downloadTranslation',
+                { abbreviation: abbr },
                 { timeout: 60000, retries: 1 },
             )
                 .then((result) => {
@@ -1269,8 +1290,8 @@ function initBibleTranslations() {
 
             removeAllBtn.disabled = true;
 
-            window.CwmScriptureFetch.fetchJson(
-                `${baseUrl}removeAllTranslations&${token}=1`,
+            postAction(
+                'removeAllTranslations',
                 {},
                 { timeout: 30000, retries: 1 },
             )
@@ -1304,8 +1325,8 @@ function initBibleTranslations() {
             updateAllBtn.disabled = true;
             updateAllBtn.innerHTML = `<span class="spinner-border spinner-border-sm" role="status"></span> ${strings.bibleUpdatingAll}`;
 
-            window.CwmScriptureFetch.fetchJson(
-                `${baseUrl}updateAllTranslations&${token}=1`,
+            postAction(
+                'updateAllTranslations',
                 {},
                 { timeout: 0, retries: 0 },
             )
