@@ -836,7 +836,7 @@ final class TranslationsManagerActions
      *
      * @return  ?string  The abbreviation saved, or null when the Bible was skipped
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.41
      */
     private function saveApiBibleRow(DatabaseInterface $db, array $bible, bool $hasFlag): ?string
     {
@@ -911,7 +911,7 @@ final class TranslationsManagerActions
      *
      * @return  array{0: int, 1: int}  Rows removed, rows flagged
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.41
      */
     private function pruneApiBible(DatabaseInterface $db, array $listed): array
     {

@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The API.Bible rows a sync removes or flags, and how a flagged row is offered.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  1.1.41
  */
 class ApiBibleAvailabilityTest extends TestCase
 {
@@ -31,7 +31,7 @@ class ApiBibleAvailabilityTest extends TestCase
      *
      * @return  object
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.41
      */
     private static function row(int $id, string $abbreviation, string $source = 'api_bible', int $installed = 0, ?string $unavailable = null): object
     {
@@ -50,7 +50,7 @@ class ApiBibleAvailabilityTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.41
      */
     #[TestDox('an unlisted row is removed unless messages use it or it is the default version')]
     public function testUnlistedRowsAreRemovedOrFlagged(): void
@@ -73,7 +73,7 @@ class ApiBibleAvailabilityTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.41
      */
     #[TestDox('⚠️ when usage can not be read, unlisted rows are flagged, never removed')]
     public function testUnknownUsageOnlyFlags(): void
@@ -90,7 +90,7 @@ class ApiBibleAvailabilityTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.41
      */
     #[TestDox('downloaded copies and other sources are left alone, and abbreviations match in any case')]
     public function testOnlyOnlineApiBibleRowsAreConsidered(): void
@@ -113,7 +113,7 @@ class ApiBibleAvailabilityTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.41
      */
     #[TestDox('only an online API.Bible row with unavailable_at set is unavailable')]
     public function testIsUnavailable(): void
@@ -131,7 +131,7 @@ class ApiBibleAvailabilityTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.41
      */
     #[TestDox('the version lists drop a flagged API.Bible row; the full list keeps it')]
     public function testCatalogDropsFlaggedRows(): void

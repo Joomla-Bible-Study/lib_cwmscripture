@@ -97,7 +97,7 @@ class ApiBibleProvider extends AbstractBibleProvider
      *
      * @var    int
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.41
      */
     protected int $lastStatus = 0;
 
@@ -669,7 +669,7 @@ class ApiBibleProvider extends AbstractBibleProvider
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.41
      */
     protected function bibleRefused(string $bibleId): bool
     {
@@ -685,7 +685,7 @@ class ApiBibleProvider extends AbstractBibleProvider
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.41
      */
     protected function markUnavailable(string $abbreviation): void
     {

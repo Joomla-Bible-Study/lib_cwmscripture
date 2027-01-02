@@ -27,7 +27,7 @@ use Joomla\Database\ParameterType;
  * no longer fetch is removed when nothing uses it, or kept and marked with the
  * time it was refused, so the version lists stop offering it.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  1.1.41
  */
 final class ApiBibleAvailability
 {
@@ -36,7 +36,7 @@ final class ApiBibleAvailability
      *
      * @var    string
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.41
      */
     public const COLUMN = 'unavailable_at';
 
@@ -45,7 +45,7 @@ final class ApiBibleAvailability
      *
      * @var    bool|null
      *
-     * @since  __DEPLOY_VERSION__
+     * @since  1.1.41
      */
     private static ?bool $hasColumn = null;
 
@@ -64,7 +64,7 @@ final class ApiBibleAvailability
      *
      * @return  array{delete: list<int>, flag: list<int>}  Row ids to remove and to flag
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.41
      */
     public static function plan(array $rows, array $listed, ?array $inUse, array $protected): array
     {
@@ -101,7 +101,7 @@ final class ApiBibleAvailability
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.41
      */
     public static function isUnavailable(object $row): bool
     {
@@ -119,7 +119,7 @@ final class ApiBibleAvailability
      *
      * @return  ?array<string, int>  Messages per lower-case abbreviation, or null when it couldn't be read
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.41
      */
     public static function usageCounts(DatabaseInterface $db): ?array
     {
@@ -161,7 +161,7 @@ final class ApiBibleAvailability
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.41
      */
     public static function hasColumn(DatabaseInterface $db): bool
     {
@@ -184,7 +184,7 @@ final class ApiBibleAvailability
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.41
      */
     public static function markUnavailable(DatabaseInterface $db, string $abbreviation): void
     {
@@ -214,7 +214,7 @@ final class ApiBibleAvailability
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.41
      */
     public static function apply(DatabaseInterface $db, array $plan): void
     {
@@ -245,7 +245,7 @@ final class ApiBibleAvailability
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.41
      */
     public static function reset(): void
     {
