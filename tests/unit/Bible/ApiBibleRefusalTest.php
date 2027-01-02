@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
  * A lookup marks a translation unavailable only when API.Bible refuses the
  * Bible itself, never on a passage error, a rate limit or an outage.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  1.1.41
  */
 class ApiBibleRefusalTest extends TestCase
 {
@@ -27,7 +27,7 @@ class ApiBibleRefusalTest extends TestCase
      *
      * @return  array<string, array{0: int, 1: int, 2: bool}>  Passage status, Bible status, marked
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.41
      */
     public static function replies(): array
     {
@@ -53,7 +53,7 @@ class ApiBibleRefusalTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.1.41
      */
     #[DataProvider('replies')]
     #[TestDox('$_dataName')]
@@ -65,7 +65,7 @@ class ApiBibleRefusalTest extends TestCase
              *
              * @var    list<string>
              *
-             * @since  __DEPLOY_VERSION__
+             * @since  1.1.41
              */
             public array $marked = [];
 
@@ -74,7 +74,7 @@ class ApiBibleRefusalTest extends TestCase
              *
              * @var    list<string>
              *
-             * @since  __DEPLOY_VERSION__
+             * @since  1.1.41
              */
             public array $requested = [];
 
@@ -84,7 +84,7 @@ class ApiBibleRefusalTest extends TestCase
              * @param   int  $passageStatus  Status of the passage request
              * @param   int  $bibleStatus    Status of the Bible request
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.41
              */
             public function __construct(private int $passageStatus, private int $bibleStatus)
             {
@@ -96,7 +96,7 @@ class ApiBibleRefusalTest extends TestCase
              *
              * @return  DatabaseInterface
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.41
              */
             protected function getDatabase(): DatabaseInterface
             {
@@ -110,7 +110,7 @@ class ApiBibleRefusalTest extends TestCase
              *
              * @return  string|null
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.41
              */
             protected function getBibleId(string $abbreviation): ?string
             {
@@ -125,7 +125,7 @@ class ApiBibleRefusalTest extends TestCase
              *
              * @return  string|null
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.41
              */
             protected function httpGetWithApiKey(string $url, int $timeout = 15): ?string
             {
@@ -142,7 +142,7 @@ class ApiBibleRefusalTest extends TestCase
              *
              * @return  void
              *
-             * @since   __DEPLOY_VERSION__
+             * @since   1.1.41
              */
             protected function markUnavailable(string $abbreviation): void
             {
