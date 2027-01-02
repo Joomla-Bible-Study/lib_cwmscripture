@@ -20,6 +20,24 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 1.1.41                                                   -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>lib_cwmscripture</element>
+        <type>library</type>
+        <version>1.1.41</version>
+        <date>2027-01-02</date>
+        <fix>
+            <item>Syncing API.Bible translations removes Bibles the key no longer offers; Bibles messages use, and the default version, are kept and marked unavailable.</item>
+            <item>A lookup API.Bible refuses marks the Bible unavailable until the next sync finds it, and version lists skip it.</item>
+            <item>The translations manager's in-use counts read the right table and work again.</item>
+        </fix>
+        <addition>
+            <item>The translations manager shows an Unavailable badge on a Bible the key was refused.</item>
+        </addition>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 1.1.40                                                   -->
     <!-- ============================================================ -->
     <changelog>
