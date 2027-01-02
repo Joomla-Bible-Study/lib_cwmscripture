@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS `#__bsms_bible_translations` (
     `sha`          VARCHAR(64)      NULL DEFAULT NULL COMMENT 'GetBible checksum of the downloaded text',
     `latest_sha`   VARCHAR(64)      NULL DEFAULT NULL COMMENT 'Checksum GetBible last published',
     `latest_checked_at` DATETIME    NULL DEFAULT NULL COMMENT 'When latest_sha was read',
+    `unavailable_at` DATETIME       NULL DEFAULT NULL COMMENT 'When API.Bible refused this Bible for the site key',
     `copyright`    TEXT COMMENT 'Copyright notice for this translation',
     PRIMARY KEY (`id`),
     UNIQUE KEY `idx_abbreviation` (`abbreviation`),

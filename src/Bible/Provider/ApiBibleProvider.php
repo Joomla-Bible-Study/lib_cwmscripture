@@ -12,6 +12,7 @@
 namespace CWM\Library\Scripture\Bible\Provider;
 
 use CWM\Library\Scripture\Bible\AbstractBibleProvider;
+use CWM\Library\Scripture\Bible\ApiBibleAvailability;
 use CWM\Library\Scripture\Bible\BiblePassageResult;
 use CWM\Library\Scripture\Book\BookCodes;
 use CWM\Library\Scripture\Helper\SafeText;
@@ -90,6 +91,15 @@ class ApiBibleProvider extends AbstractBibleProvider
      * @since  1.0.0
      */
     private string $apiKey;
+
+    /**
+     * HTTP status of the last API.Bible request, or 0 when none was answered.
+     *
+     * @var    int
+     *
+     * @since  __DEPLOY_VERSION__
+     */
+    protected int $lastStatus = 0;
 
     /**
      * API.Bible passages are served from cache for at most 30 days.
@@ -351,6 +361,12 @@ class ApiBibleProvider extends AbstractBibleProvider
         $body = $this->httpGetWithApiKey($url);
 
         if ($body === null) {
+            // A 403 or 404 may be about the passage rather than the Bible, and
+            // visitors choose passages, so the Bible itself is asked first.
+            if (\in_array($this->lastStatus, [403, 404], true) && $this->bibleRefused($bibleId)) {
+                $this->markUnavailable($translation);
+            }
+
             return new BiblePassageResult(
                 reference: $reference,
                 translation: $translation
@@ -583,6 +599,13 @@ class ApiBibleProvider extends AbstractBibleProvider
                 ->where($db->quoteName('abbreviation') . ' = :abbr')
                 ->where($db->quoteName('source') . ' = ' . $db->quote('api_bible'))
                 ->bind(':abbr', $abbreviation);
+
+            // A Bible the key was refused isn't asked for again until a sync
+            // finds it in the key's list.
+            if (ApiBibleAvailability::hasColumn($db)) {
+                $query->where($db->quoteName(ApiBibleAvailability::COLUMN) . ' IS NULL');
+            }
+
             $db->setQuery($query);
 
             return $db->loadResult() ?: null;
@@ -606,11 +629,15 @@ class ApiBibleProvider extends AbstractBibleProvider
      */
     protected function httpGetWithApiKey(string $url, int $timeout = 15): ?string
     {
+        $this->lastStatus = 0;
+
         try {
             $factory  = new HttpFactory();
             $http     = $factory->getHttp(['follow_location' => false]);
             $response = $http->get($url, ['api-key' => $this->apiKey], $timeout);
             $code     = $response->getStatusCode();
+
+            $this->lastStatus = $code;
 
             if ($code === 200) {
                 return (string) $response->getBody();
@@ -630,6 +657,49 @@ class ApiBibleProvider extends AbstractBibleProvider
         }
 
         return null;
+    }
+
+    /**
+     * Whether API.Bible refuses the Bible itself for the site's key.
+     *
+     * Only a 403 (no access) or 404 (no such Bible) counts. Anything else, a
+     * timeout, a rate limit or a server error, says nothing about the Bible.
+     *
+     * @param   string  $bibleId  API.Bible Bible id
+     *
+     * @return  bool
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function bibleRefused(string $bibleId): bool
+    {
+        $body = $this->httpGetWithApiKey(self::API_BASE . '/bibles/' . urlencode($bibleId));
+
+        return $body === null && \in_array($this->lastStatus, [403, 404], true);
+    }
+
+    /**
+     * Mark a translation's API.Bible row as refused, so the lists stop offering it.
+     *
+     * @param   string  $abbreviation  Translation abbreviation
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    protected function markUnavailable(string $abbreviation): void
+    {
+        try {
+            ApiBibleAvailability::markUnavailable($this->getDatabase(), $abbreviation);
+
+            Log::add(
+                'ApiBible: the site key was refused "' . SafeText::forLog($abbreviation) . '"; it is no longer offered until the next sync',
+                Log::WARNING,
+                'cwmscripture.bible'
+            );
+        } catch (\Throwable $e) {
+            Log::add('ApiBible: could not mark a translation unavailable: ' . SafeText::exception($e), Log::WARNING, 'cwmscripture.bible');
+        }
     }
 
     /**

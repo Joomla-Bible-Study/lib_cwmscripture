@@ -118,7 +118,8 @@ final class TranslationCatalog
 
     /**
      * How strongly a catalog row is preferred: 0 for a copy downloaded to the
-     * site, then by source. Null when nothing can serve it.
+     * site, then by source. Null when nothing can serve it, including an online
+     * API.Bible row the site's key was refused.
      *
      * @param   object        $row      A catalog row with installed and source
      * @param   list<string>  $sources  The servable online sources
@@ -131,6 +132,11 @@ final class TranslationCatalog
     {
         if ((int) ($row->installed ?? 0) === 1) {
             return 0;
+        }
+
+        // An online API.Bible copy the site's key can't fetch serves nothing.
+        if (ApiBibleAvailability::isUnavailable($row)) {
+            return null;
         }
 
         $source = (string) ($row->source ?? '');
@@ -359,7 +365,7 @@ final class TranslationCatalog
     /**
      * Every catalog row, loaded once per request.
      *
-     * @return  list<object>  Rows with abbreviation, name, language, installed and source, by language then name
+     * @return  list<object>  Rows with every catalog column, by language then name
      *
      * @since  1.1.35
      */
@@ -371,8 +377,10 @@ final class TranslationCatalog
 
         try {
             $db    = Factory::getContainer()->get(DatabaseInterface::class);
+            // Every column: unavailable_at is read when the table has it, and
+            // a site that hasn't added it yet still gets its catalog.
             $query = $db->createQuery()
-                ->select($db->quoteName(['abbreviation', 'name', 'language', 'installed', 'source']))
+                ->select('*')
                 ->from($db->quoteName('#__bsms_bible_translations'))
                 ->order($db->quoteName('language') . ' ASC, ' . $db->quoteName('name') . ' ASC');
 

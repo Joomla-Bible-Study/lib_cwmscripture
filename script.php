@@ -458,7 +458,7 @@ return new class () implements InstallerScriptInterface {
     }
 
     /**
-     * Add the translation-update columns where the translations table lacks them.
+     * Add the translation-update and availability columns where the translations table lacks them.
      *
      * Update SQL can't do this. Joomla replays every library update file on
      * every upgrade (see ManifestTest::testUpdateSqlIsIdempotent), and MySQL 8
@@ -478,6 +478,7 @@ return new class () implements InstallerScriptInterface {
             'sha'               => "VARCHAR(64) NULL DEFAULT NULL COMMENT 'GetBible checksum of the downloaded text' AFTER `downloaded_at`",
             'latest_sha'        => "VARCHAR(64) NULL DEFAULT NULL COMMENT 'Checksum GetBible last published' AFTER `sha`",
             'latest_checked_at' => "DATETIME NULL DEFAULT NULL COMMENT 'When latest_sha was read' AFTER `latest_sha`",
+            'unavailable_at'    => "DATETIME NULL DEFAULT NULL COMMENT 'When API.Bible refused this Bible for the site key' AFTER `latest_checked_at`",
         ];
 
         try {

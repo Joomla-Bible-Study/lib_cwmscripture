@@ -12,6 +12,7 @@
 namespace CWM\Library\Scripture\Ajax;
 
 use CWM\Library\Scripture\Bible\AbstractBibleProvider;
+use CWM\Library\Scripture\Bible\ApiBibleAvailability;
 use CWM\Library\Scripture\Bible\TranslationCatalog;
 use CWM\Library\Scripture\Helper\SafeText;
 use CWM\Library\Scripture\Helper\ScriptureParamsHelper;
@@ -383,6 +384,12 @@ final class TranslationsManagerActions
                 $cols[] = 't.latest_sha';
             }
 
+            $hasFlag = ApiBibleAvailability::hasColumn($db);
+
+            if ($hasFlag) {
+                $cols[] = 't.' . ApiBibleAvailability::COLUMN;
+            }
+
             $query = $db->createQuery()
                 ->select($db->quoteName($cols))
                 ->from($db->quoteName('#__bsms_bible_translations', 't'))
@@ -390,38 +397,9 @@ final class TranslationsManagerActions
             $db->setQuery($query);
             $translations = $db->loadObjectList();
 
-            // Build usage counts from studies table (separate query, fail-safe)
-            $usageCounts = [];
-
-            try {
-                $query = $db->createQuery()
-                    ->select($db->quoteName('bible_version') . ' AS ' . $db->quoteName('abbr'))
-                    ->select('COUNT(*) AS ' . $db->quoteName('cnt'))
-                    ->from($db->quoteName('#__bsms_studies'))
-                    ->where($db->quoteName('bible_version') . ' IS NOT NULL')
-                    ->where($db->quoteName('bible_version') . ' != ' . $db->quote(''))
-                    ->group($db->quoteName('bible_version'));
-                $db->setQuery($query);
-
-                foreach ($db->loadObjectList() as $row) {
-                    $usageCounts[$row->abbr] = (int) $row->cnt;
-                }
-
-                $query = $db->createQuery()
-                    ->select($db->quoteName('bible_version2') . ' AS ' . $db->quoteName('abbr'))
-                    ->select('COUNT(*) AS ' . $db->quoteName('cnt'))
-                    ->from($db->quoteName('#__bsms_studies'))
-                    ->where($db->quoteName('bible_version2') . ' IS NOT NULL')
-                    ->where($db->quoteName('bible_version2') . ' != ' . $db->quote(''))
-                    ->group($db->quoteName('bible_version2'));
-                $db->setQuery($query);
-
-                foreach ($db->loadObjectList() as $row) {
-                    $usageCounts[$row->abbr] = ($usageCounts[$row->abbr] ?? 0) + (int) $row->cnt;
-                }
-            } catch (\Exception) {
-                // bible_version columns may not exist yet — usage counts stay empty
-            }
+            // How many scripture references use each translation. It reads the
+            // message scripture table; the counts are empty when it can't.
+            $usageCounts = ApiBibleAvailability::usageCounts($db) ?? [];
 
             // Quick reconciliation: if a bundled translation shows installed=0
             // but already has verses in the DB, update the flag
@@ -458,18 +436,19 @@ final class TranslationsManagerActions
             );
             $translations = array_values(array_filter(
                 $translations,
-                static fn ($t) => \in_array($t->abbreviation, $offered, true) || isset($usageCounts[$t->abbreviation])
+                static fn ($t) => \in_array($t->abbreviation, $offered, true) || isset($usageCounts[strtolower((string) $t->abbreviation)])
             ));
 
             $totalSize = 0;
 
             foreach ($translations as $t) {
                 $totalSize += (int) ($t->data_size ?? 0);
-                $t->usage_count  = $usageCounts[$t->abbreviation] ?? 0;
+                $t->usage_count  = $usageCounts[strtolower((string) $t->abbreviation)] ?? 0;
 
                 // current, outdated, unknown, or empty when not compared.
                 $t->update_status = $hasUpdates ? TranslationUpdates::status($t) : '';
-                unset($t->sha, $t->latest_sha);
+                $t->unavailable   = ApiBibleAvailability::isUnavailable($t) ? 1 : 0;
+                unset($t->sha, $t->latest_sha, $t->{ApiBibleAvailability::COLUMN});
             }
 
             echo json_encode([
@@ -798,67 +777,37 @@ final class TranslationsManagerActions
                 return;
             }
 
-            $db    = Factory::getContainer()->get(DatabaseInterface::class);
-            $count = 0;
+            $db      = Factory::getContainer()->get(DatabaseInterface::class);
+            $count   = 0;
+            $listed  = [];
+            $hasFlag = ApiBibleAvailability::hasColumn($db);
 
             foreach ($data['data'] as $bible) {
-                $bibleId  = $bible['id'] ?? '';
-                $name     = $bible['name'] ?? ($bible['nameLocal'] ?? '');
-                $abbr     = strtolower($bible['abbreviation'] ?? $bible['abbreviationLocal'] ?? '');
-                $language = $bible['language']['id'] ?? 'en';
+                $abbr = $this->saveApiBibleRow($db, \is_array($bible) ? $bible : [], $hasFlag);
 
-                if (empty($bibleId) || empty($abbr) || empty($name)) {
+                if ($abbr === null) {
                     continue;
                 }
 
-                $abbr = substr($abbr, 0, 20);
-
-                $query = $db->createQuery()
-                    ->select($db->quoteName(['id', 'source']))
-                    ->from($db->quoteName('#__bsms_bible_translations'))
-                    ->where($db->quoteName('abbreviation') . ' = :abbr')
-                    ->bind(':abbr', $abbr);
-                $db->setQuery($query);
-                $existing = $db->loadObject();
-
-                if ($existing && $existing->source !== 'api_bible') {
-                    continue;
-                }
-
-                if ($existing) {
-                    $query = $db->createQuery()
-                        ->update($db->quoteName('#__bsms_bible_translations'))
-                        ->set($db->quoteName('name') . ' = :name')
-                        ->set($db->quoteName('language') . ' = :lang')
-                        ->set($db->quoteName('provider_id') . ' = :pid')
-                        ->where($db->quoteName('id') . ' = ' . (int) $existing->id)
-                        ->bind(':name', $name)
-                        ->bind(':lang', $language)
-                        ->bind(':pid', $bibleId);
-                    $db->setQuery($query);
-                    $db->execute();
-                } else {
-                    $source = 'api_bible';
-                    $query  = $db->createQuery()
-                        ->insert($db->quoteName('#__bsms_bible_translations'))
-                        ->columns($db->quoteName(['abbreviation', 'name', 'language', 'source', 'provider_id']))
-                        ->values(':abbr2, :name2, :lang2, :source2, :pid2')
-                        ->bind(':abbr2', $abbr)
-                        ->bind(':name2', $name)
-                        ->bind(':lang2', $language)
-                        ->bind(':source2', $source)
-                        ->bind(':pid2', $bibleId);
-                    $db->setQuery($query);
-                    $db->execute();
-                }
-
+                $listed[] = $abbr;
                 $count++;
+            }
+
+            [$removed, $flagged] = $listed !== [] ? $this->pruneApiBible($db, $listed) : [0, 0];
+            TranslationCatalog::reset();
+
+            $message = Text::sprintf('LIB_CWMSCRIPTURE_API_BIBLE_SYNC_COMPLETE', $count);
+
+            if ($removed > 0 || $flagged > 0) {
+                $message .= ' ' . Text::sprintf('LIB_CWMSCRIPTURE_API_BIBLE_SYNC_PRUNED', $removed, $flagged);
             }
 
             echo json_encode([
                 'success' => true,
                 'count'   => $count,
-                'message' => Text::sprintf('LIB_CWMSCRIPTURE_API_BIBLE_SYNC_COMPLETE', $count),
+                'removed' => $removed,
+                'flagged' => $flagged,
+                'message' => $message,
             ], JSON_THROW_ON_ERROR);
         } catch (\Throwable $e) {
             echo json_encode([
@@ -872,6 +821,114 @@ final class TranslationsManagerActions
         }
 
         $app->close();
+    }
+
+    /**
+     * Add or update the catalog row for one Bible in the key's list.
+     *
+     * The mark of a refused Bible is cleared, since the key's list includes it
+     * again. A Bible with no id, abbreviation or name is skipped, and so is an
+     * abbreviation another source owns.
+     *
+     * @param   DatabaseInterface     $db       Database driver
+     * @param   array<string, mixed>  $bible    One entry of the key's Bible list
+     * @param   bool                  $hasFlag  Whether the table has the unavailable column
+     *
+     * @return  ?string  The abbreviation saved, or null when the Bible was skipped
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function saveApiBibleRow(DatabaseInterface $db, array $bible, bool $hasFlag): ?string
+    {
+        $bibleId  = $bible['id'] ?? '';
+        $name     = $bible['name'] ?? ($bible['nameLocal'] ?? '');
+        $abbr     = strtolower($bible['abbreviation'] ?? $bible['abbreviationLocal'] ?? '');
+        $language = $bible['language']['id'] ?? 'en';
+
+        if (empty($bibleId) || empty($abbr) || empty($name)) {
+            return null;
+        }
+
+        $abbr = substr($abbr, 0, 20);
+
+        $query = $db->createQuery()
+            ->select($db->quoteName(['id', 'source']))
+            ->from($db->quoteName('#__bsms_bible_translations'))
+            ->where($db->quoteName('abbreviation') . ' = :abbr')
+            ->bind(':abbr', $abbr);
+        $db->setQuery($query);
+        $existing = $db->loadObject();
+
+        if ($existing && $existing->source !== 'api_bible') {
+            return null;
+        }
+
+        if ($existing) {
+            $query = $db->createQuery()
+                ->update($db->quoteName('#__bsms_bible_translations'))
+                ->set($db->quoteName('name') . ' = :name')
+                ->set($db->quoteName('language') . ' = :lang')
+                ->set($db->quoteName('provider_id') . ' = :pid')
+                ->where($db->quoteName('id') . ' = ' . (int) $existing->id)
+                ->bind(':name', $name)
+                ->bind(':lang', $language)
+                ->bind(':pid', $bibleId);
+
+            // The key's list includes it, so it can be fetched again.
+            if ($hasFlag) {
+                $query->set($db->quoteName(ApiBibleAvailability::COLUMN) . ' = NULL');
+            }
+
+            $db->setQuery($query);
+            $db->execute();
+        } else {
+            $source = 'api_bible';
+            $query  = $db->createQuery()
+                ->insert($db->quoteName('#__bsms_bible_translations'))
+                ->columns($db->quoteName(['abbreviation', 'name', 'language', 'source', 'provider_id']))
+                ->values(':abbr2, :name2, :lang2, :source2, :pid2')
+                ->bind(':abbr2', $abbr)
+                ->bind(':name2', $name)
+                ->bind(':lang2', $language)
+                ->bind(':source2', $source)
+                ->bind(':pid2', $bibleId);
+            $db->setQuery($query);
+            $db->execute();
+        }
+
+        return $abbr;
+    }
+
+    /**
+     * Remove or flag the API.Bible rows the key's list no longer includes.
+     *
+     * Runs only after a full, non-empty list came back, so a failed or empty
+     * reply never empties the catalog. Rows messages use, and the default
+     * version, are kept and flagged; so is every row when usage can't be read.
+     *
+     * @param   DatabaseInterface  $db      Database driver
+     * @param   list<string>       $listed  Abbreviations the key's list includes
+     *
+     * @return  array{0: int, 1: int}  Rows removed, rows flagged
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function pruneApiBible(DatabaseInterface $db, array $listed): array
+    {
+        $query = $db->createQuery()
+            ->select($db->quoteName(['id', 'abbreviation', 'source', 'installed']))
+            ->from($db->quoteName('#__bsms_bible_translations'))
+            ->where($db->quoteName('source') . ' = ' . $db->quote('api_bible'))
+            ->where($db->quoteName('installed') . ' = 0');
+        $rows = $db->setQuery($query)->loadObjectList() ?: [];
+
+        $usage     = ApiBibleAvailability::usageCounts($db);
+        $protected = array_filter([(string) $this->params()->get('default_version', '')]);
+        $plan      = ApiBibleAvailability::plan($rows, $listed, $usage === null ? null : array_keys($usage), $protected);
+
+        ApiBibleAvailability::apply($db, $plan);
+
+        return [\count($plan['delete']), ApiBibleAvailability::hasColumn($db) ? \count($plan['flag']) : 0];
     }
 
     /**

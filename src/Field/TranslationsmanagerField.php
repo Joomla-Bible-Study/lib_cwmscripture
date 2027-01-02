@@ -11,6 +11,7 @@
 
 namespace CWM\Library\Scripture\Field;
 
+use CWM\Library\Scripture\Bible\ApiBibleAvailability;
 use CWM\Library\Scripture\Helper\ScriptureContentPlugin;
 use CWM\Library\Scripture\Helper\ScriptureParamsHelper;
 use Joomla\CMS\Factory;
@@ -326,6 +327,8 @@ class TranslationsmanagerField extends FormField
             . ' data-str-suggested-desc="' . self::esc(Text::_('LIB_CWMSCRIPTURE_STR_SUGGESTED_DESC')) . '"'
             . ' data-str-online-only="' . self::esc(Text::_('LIB_CWMSCRIPTURE_STR_ONLINE_ONLY')) . '"'
             . ' data-str-online-only-desc="' . self::esc(Text::_('LIB_CWMSCRIPTURE_STR_ONLINE_ONLY_DESC')) . '"'
+            . ' data-str-unavailable="' . self::esc(Text::_('LIB_CWMSCRIPTURE_STR_UNAVAILABLE')) . '"'
+            . ' data-str-unavailable-desc="' . self::esc(Text::_('LIB_CWMSCRIPTURE_STR_UNAVAILABLE_DESC')) . '"'
             . ' data-str-provider-disable-confirm="' . self::esc(Text::_('LIB_CWMSCRIPTURE_STR_PROVIDER_DISABLE_CONFIRM')) . '"'
             . ' data-str-provider-cleanup-done="' . self::esc(Text::_('LIB_CWMSCRIPTURE_STR_PROVIDER_CLEANUP_DONE')) . '"'
             . ' data-str-bible-refresh="' . self::esc(Text::_('LIB_CWMSCRIPTURE_STR_BIBLE_REFRESH')) . '"'
@@ -525,13 +528,19 @@ class TranslationsmanagerField extends FormField
 
         try {
             $db    = Factory::getContainer()->get(DatabaseInterface::class);
+            // Every column: unavailable_at is read when the table has it.
             $query = $db->createQuery()
-                ->select($db->quoteName(['abbreviation', 'name', 'language', 'installed']))
+                ->select('*')
                 ->from($db->quoteName('#__bsms_bible_translations'))
                 ->order($db->quoteName('name') . ' ASC');
             $db->setQuery($query);
 
             foreach ($db->loadObjectList() as $row) {
+                // A Bible the key was refused isn't offered, unless it's the saved choice.
+                if (ApiBibleAvailability::isUnavailable($row) && strtolower((string) $row->abbreviation) !== strtolower($current)) {
+                    continue;
+                }
+
                 $label = $row->name . ' (' . strtoupper($row->abbreviation) . ')';
 
                 if ((int) $row->installed === 1) {

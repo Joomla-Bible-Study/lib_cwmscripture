@@ -114,6 +114,8 @@ function initBibleTranslations() {
         searchPlaceholder: config.dataset.strSearchPlaceholder,
         usageCount: config.dataset.strUsageCount,
         usageBadge: config.dataset.strUsageBadge,
+        unavailable: config.dataset.strUnavailable,
+        unavailableDesc: config.dataset.strUnavailableDesc,
         suggested: config.dataset.strSuggested,
         showingCount: config.dataset.strShowingCount,
         suggestedDesc: config.dataset.strSuggestedDesc,
@@ -1029,6 +1031,11 @@ function initBibleTranslations() {
                 statusBadge = usageCount > 0
                     ? `<span class="badge bg-info" title="${fmt(strings.usageCount, usageCount)}">${strings.usageBadge}</span>`
                     : '';
+
+                // The site's key was refused this Bible, so the lists don't offer it
+                if (parseInt(t.unavailable, 10) === 1) {
+                    statusBadge += ` <span class="badge bg-warning text-dark" title="${esc(strings.unavailableDesc)}">${esc(strings.unavailable)}</span>`;
+                }
             } else {
                 statusBadge = isInstalled
                     ? `<span class="badge bg-success">${strings.installed}</span>`
