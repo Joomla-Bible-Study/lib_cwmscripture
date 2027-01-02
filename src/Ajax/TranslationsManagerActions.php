@@ -783,64 +783,13 @@ final class TranslationsManagerActions
             $hasFlag = ApiBibleAvailability::hasColumn($db);
 
             foreach ($data['data'] as $bible) {
-                $bibleId  = $bible['id'] ?? '';
-                $name     = $bible['name'] ?? ($bible['nameLocal'] ?? '');
-                $abbr     = strtolower($bible['abbreviation'] ?? $bible['abbreviationLocal'] ?? '');
-                $language = $bible['language']['id'] ?? 'en';
+                $abbr = $this->saveApiBibleRow($db, \is_array($bible) ? $bible : [], $hasFlag);
 
-                if (empty($bibleId) || empty($abbr) || empty($name)) {
-                    continue;
-                }
-
-                $abbr = substr($abbr, 0, 20);
-
-                $query = $db->createQuery()
-                    ->select($db->quoteName(['id', 'source']))
-                    ->from($db->quoteName('#__bsms_bible_translations'))
-                    ->where($db->quoteName('abbreviation') . ' = :abbr')
-                    ->bind(':abbr', $abbr);
-                $db->setQuery($query);
-                $existing = $db->loadObject();
-
-                if ($existing && $existing->source !== 'api_bible') {
+                if ($abbr === null) {
                     continue;
                 }
 
                 $listed[] = $abbr;
-
-                if ($existing) {
-                    $query = $db->createQuery()
-                        ->update($db->quoteName('#__bsms_bible_translations'))
-                        ->set($db->quoteName('name') . ' = :name')
-                        ->set($db->quoteName('language') . ' = :lang')
-                        ->set($db->quoteName('provider_id') . ' = :pid')
-                        ->where($db->quoteName('id') . ' = ' . (int) $existing->id)
-                        ->bind(':name', $name)
-                        ->bind(':lang', $language)
-                        ->bind(':pid', $bibleId);
-
-                    // The key's list includes it, so it can be fetched again.
-                    if ($hasFlag) {
-                        $query->set($db->quoteName(ApiBibleAvailability::COLUMN) . ' = NULL');
-                    }
-
-                    $db->setQuery($query);
-                    $db->execute();
-                } else {
-                    $source = 'api_bible';
-                    $query  = $db->createQuery()
-                        ->insert($db->quoteName('#__bsms_bible_translations'))
-                        ->columns($db->quoteName(['abbreviation', 'name', 'language', 'source', 'provider_id']))
-                        ->values(':abbr2, :name2, :lang2, :source2, :pid2')
-                        ->bind(':abbr2', $abbr)
-                        ->bind(':name2', $name)
-                        ->bind(':lang2', $language)
-                        ->bind(':source2', $source)
-                        ->bind(':pid2', $bibleId);
-                    $db->setQuery($query);
-                    $db->execute();
-                }
-
                 $count++;
             }
 
@@ -872,6 +821,82 @@ final class TranslationsManagerActions
         }
 
         $app->close();
+    }
+
+    /**
+     * Add or update the catalog row for one Bible in the key's list.
+     *
+     * The mark of a refused Bible is cleared, since the key's list includes it
+     * again. A Bible with no id, abbreviation or name is skipped, and so is an
+     * abbreviation another source owns.
+     *
+     * @param   DatabaseInterface     $db       Database driver
+     * @param   array<string, mixed>  $bible    One entry of the key's Bible list
+     * @param   bool                  $hasFlag  Whether the table has the unavailable column
+     *
+     * @return  ?string  The abbreviation saved, or null when the Bible was skipped
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function saveApiBibleRow(DatabaseInterface $db, array $bible, bool $hasFlag): ?string
+    {
+        $bibleId  = $bible['id'] ?? '';
+        $name     = $bible['name'] ?? ($bible['nameLocal'] ?? '');
+        $abbr     = strtolower($bible['abbreviation'] ?? $bible['abbreviationLocal'] ?? '');
+        $language = $bible['language']['id'] ?? 'en';
+
+        if (empty($bibleId) || empty($abbr) || empty($name)) {
+            return null;
+        }
+
+        $abbr = substr($abbr, 0, 20);
+
+        $query = $db->createQuery()
+            ->select($db->quoteName(['id', 'source']))
+            ->from($db->quoteName('#__bsms_bible_translations'))
+            ->where($db->quoteName('abbreviation') . ' = :abbr')
+            ->bind(':abbr', $abbr);
+        $db->setQuery($query);
+        $existing = $db->loadObject();
+
+        if ($existing && $existing->source !== 'api_bible') {
+            return null;
+        }
+
+        if ($existing) {
+            $query = $db->createQuery()
+                ->update($db->quoteName('#__bsms_bible_translations'))
+                ->set($db->quoteName('name') . ' = :name')
+                ->set($db->quoteName('language') . ' = :lang')
+                ->set($db->quoteName('provider_id') . ' = :pid')
+                ->where($db->quoteName('id') . ' = ' . (int) $existing->id)
+                ->bind(':name', $name)
+                ->bind(':lang', $language)
+                ->bind(':pid', $bibleId);
+
+            // The key's list includes it, so it can be fetched again.
+            if ($hasFlag) {
+                $query->set($db->quoteName(ApiBibleAvailability::COLUMN) . ' = NULL');
+            }
+
+            $db->setQuery($query);
+            $db->execute();
+        } else {
+            $source = 'api_bible';
+            $query  = $db->createQuery()
+                ->insert($db->quoteName('#__bsms_bible_translations'))
+                ->columns($db->quoteName(['abbreviation', 'name', 'language', 'source', 'provider_id']))
+                ->values(':abbr2, :name2, :lang2, :source2, :pid2')
+                ->bind(':abbr2', $abbr)
+                ->bind(':name2', $name)
+                ->bind(':lang2', $language)
+                ->bind(':source2', $source)
+                ->bind(':pid2', $bibleId);
+            $db->setQuery($query);
+            $db->execute();
+        }
+
+        return $abbr;
     }
 
     /**

@@ -11,6 +11,7 @@
 
 namespace CWM\Library\Scripture\Field;
 
+use CWM\Library\Scripture\Bible\ApiBibleAvailability;
 use CWM\Library\Scripture\Helper\ScriptureContentPlugin;
 use CWM\Library\Scripture\Helper\ScriptureParamsHelper;
 use Joomla\CMS\Factory;
@@ -527,13 +528,19 @@ class TranslationsmanagerField extends FormField
 
         try {
             $db    = Factory::getContainer()->get(DatabaseInterface::class);
+            // Every column: unavailable_at is read when the table has it.
             $query = $db->createQuery()
-                ->select($db->quoteName(['abbreviation', 'name', 'language', 'installed']))
+                ->select('*')
                 ->from($db->quoteName('#__bsms_bible_translations'))
                 ->order($db->quoteName('name') . ' ASC');
             $db->setQuery($query);
 
             foreach ($db->loadObjectList() as $row) {
+                // A Bible the key was refused isn't offered, unless it's the saved choice.
+                if (ApiBibleAvailability::isUnavailable($row) && strtolower((string) $row->abbreviation) !== strtolower($current)) {
+                    continue;
+                }
+
                 $label = $row->name . ' (' . strtoupper($row->abbreviation) . ')';
 
                 if ((int) $row->installed === 1) {

@@ -111,13 +111,13 @@ final class ApiBibleAvailability
     }
 
     /**
-     * How many scripture references use each translation.
+     * How many messages use each translation.
      *
      * Reads Proclaim's message scripture table. A site without it has no uses.
      *
      * @param   DatabaseInterface  $db  Database driver
      *
-     * @return  ?array<string, int>  Count per lower-case abbreviation, or null when it couldn't be read
+     * @return  ?array<string, int>  Messages per lower-case abbreviation, or null when it couldn't be read
      *
      * @since   __DEPLOY_VERSION__
      */
@@ -132,7 +132,7 @@ final class ApiBibleAvailability
 
             $query = $db->createQuery()
                 ->select('LOWER(' . $db->quoteName('bible_version') . ') AS ' . $db->quoteName('abbr'))
-                ->select('COUNT(*) AS ' . $db->quoteName('cnt'))
+                ->select('COUNT(DISTINCT ' . $db->quoteName('study_id') . ') AS ' . $db->quoteName('cnt'))
                 ->from($db->quoteName('#__bsms_study_scriptures'))
                 ->where($db->quoteName('bible_version') . ' != ' . $db->quote(''))
                 ->group('LOWER(' . $db->quoteName('bible_version') . ')');
